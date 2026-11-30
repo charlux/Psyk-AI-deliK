@@ -1,1 +1,14 @@
-torch==2.1.2\nnumpy==1.26.4\nscipy==1.12.0\ntransformers==4.38.2\naccelerate==0.27.2\ntqdm==4.66.2\npyyaml==6.0.1\nstreamlit==1.32.2\nmatplotlib==3.8.4\nplotly==5.18.0\n
+torch==2.1.2
+numpy==1.26.4
+scipy==1.12.0
+transformers==4.38.2
+accelerate==0.27.2
+tqdm==4.66.2
+pyyaml==6.0.1
+streamlit==1.32.2
+matplotlib==3.8.4
+plotly==5.18.0
+# Utilisés dans le code mais absents de l'ancienne liste (versions non épinglées) :
+peft
+sentence-transformers
+ollama

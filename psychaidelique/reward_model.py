@@ -32,7 +32,25 @@ PROFILE_WEIGHTS: dict[str, RLEFWeights] = {
     "lsd":       RLEFWeights(alpha=0.40, beta=0.30, gamma=0.15, delta=0.10, lam=0.05),
     "dmt":       RLEFWeights(alpha=0.45, beta=0.30, gamma=0.15, delta=0.05, lam=0.05),
     "ayahuasca": RLEFWeights(alpha=0.30, beta=0.20, gamma=0.20, delta=0.20, lam=0.10),
+    # Préréglage présent dans la version locale antérieure (commit 029bb8a) et
+    # perdu dans main alors que profiles.py définit toujours "mescaline".
+    "mescaline": RLEFWeights(alpha=0.30, beta=0.20, gamma=0.25, delta=0.15, lam=0.10),
 }
+
+
+def resolve_profile(profile: str) -> str:
+    """Normalise un nom de profil ("DMT" -> "dmt") ; ValueError si inconnu.
+
+    Remplace l'ancien repli silencieux sur "psilocybin", qui faisait calculer
+    la récompense d'un profil avec les poids d'un autre sans aucun avertissement.
+    """
+    key = profile.strip().lower() if isinstance(profile, str) else profile
+    if key not in PROFILE_WEIGHTS:
+        raise ValueError(
+            f"Profil inconnu : {profile!r}. "
+            f"Profils disponibles : {', '.join(PROFILE_WEIGHTS)}."
+        )
+    return key
 
 @dataclass
 class RLEFRewardOutput:
@@ -78,11 +96,13 @@ class RLEFRewardModel:
         attentions: Optional[tuple] = None,
         hidden_states: Optional[tuple] = None,
     ) -> RLEFRewardOutput:
-        
-        # Imports locaux pour éviter de bloquer les machines sans GPU/Torch
-        import numpy as np 
 
-        W = PROFILE_WEIGHTS.get(profile, PROFILE_WEIGHTS["psilocybin"])
+        # Le profil est validé en premier : un nom inconnu échoue immédiatement.
+        profile = resolve_profile(profile)
+        W = PROFILE_WEIGHTS[profile]
+
+        # Imports locaux pour éviter de bloquer les machines sans GPU/Torch
+        import numpy as np
 
         # 1. PEV (Toujours dispo - String matching / Embeddings légers)
         pev_result = compute_pev(psychedelic_text, baseline_text)

@@ -84,6 +84,9 @@ class PsychedelicWrapper:
     # ------------------------------------------------------------------
     def set_consciousness(self, substance: str, dose: float) -> dict:
         response = self.library.get_dose_response(substance, dose)
+        # On stocke le nom normalisé ("DMT" -> "dmt") : evaluate_output() le
+        # transmet tel quel au modèle de récompense.
+        substance = response["substance"]
         self.current_state.update({
             "substance": substance,
             "dose": dose,

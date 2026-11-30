@@ -12,6 +12,13 @@ class PsychedelicLibrary:
     def __init__(self):
         # Paramètres bio-calibrés (Fingerprints BOLD 2026)
         self.signatures = {
+            # Condition de contrôle : aucune modulation (entropie 1.0 quelle que soit la dose).
+            "sober": {
+                "base_entropy": 1.0,
+                "connectivity_boost": 0.0,
+                "target_layers": "none",
+                "description": "Contrôle sobre : aucune modulation."
+            },
             "psilocybin": {
                 "base_entropy": 2.0,
                 "connectivity_boost": 0.15,
@@ -44,15 +51,29 @@ class PsychedelicLibrary:
             }
         }
 
+    def resolve(self, substance: str) -> str:
+        """
+        Normalise un nom de substance (casse et espaces ignorés : "DMT" -> "dmt").
+        Lève ValueError pour un nom inconnu, au lieu de retomber silencieusement
+        sur un autre profil (l'ancien comportement retombait sur LSD et pouvait
+        fausser toute comparaison).
+        """
+        key = substance.strip().lower() if isinstance(substance, str) else substance
+        if key not in self.signatures:
+            raise ValueError(
+                f"Substance inconnue : {substance!r}. "
+                f"Profils disponibles : {', '.join(self.signatures)}."
+            )
+        return key
+
     def get_dose_response(self, substance: str, dose: float):
         """
         Calcule la réponse effective selon la dose (0.0 à 1.0).
         Dose 0.0 = Sobriété algorithmique (Entropie 1.0).
         """
-        if substance not in self.signatures:
-            substance = "lsd"
-
-        sig = self.signatures[substance]
+        key = self.resolve(substance)
+        substance = key
+        sig = self.signatures[key]
         
         # Calcul linéaire (plus sûr pour le OneTwo que la sigmoïde numpy)
         current_entropy = 1.0 + (sig["base_entropy"] - 1.0) * dose

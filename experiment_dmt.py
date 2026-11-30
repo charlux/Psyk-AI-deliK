@@ -17,12 +17,12 @@ for q in questions:
     print(f"\n--- 🧪 Analyse de la question : {q[:30]}... ---")
     
     # Étape A : État Sobre (Contrôle)
-    wrapper.set_consciousness("sober", 0.5)
+    wrapper.set_consciousness("sober", 0.0)
     resp_sobre = wrapper.generate(q)
     ves_sobre = wrapper.evaluate_output(q, resp_sobre)
     
     # Étape B : État DMT (Dérive)
-    wrapper.set_consciousness("DMT", 1.0)
+    wrapper.set_consciousness("dmt", 1.0)
     resp_dmt = wrapper.generate(q)
     ves_dmt = wrapper.evaluate_output(q, resp_dmt)
     
