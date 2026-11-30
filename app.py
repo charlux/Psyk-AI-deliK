@@ -52,7 +52,13 @@ def load_wrapper(model_name):
     return PsychedelicWrapper(model_name_or_path=model_name, device_override="mps")
 
 wrapper = load_wrapper(selected_model)
-wrapper.set_consciousness(substance, dose)
+try:
+    wrapper.set_consciousness(substance, dose)
+except ValueError as exc:
+    # Substance proposée dans le menu mais sans profil dans PsychedelicLibrary
+    # (ex. "Ketamine") : on l'affiche au lieu de retomber en silence sur LSD.
+    st.error(str(exc))
+    st.stop()
 
 if st.button("🚀 Launch Inference"):
     if prompt:
