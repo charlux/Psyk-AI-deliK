@@ -9,8 +9,15 @@ References:
   - Reimers & Gurevych (2019) — Sentence-BERT. EMNLP.
 """
 
+from __future__ import annotations
+
 import math
 from typing import Optional
+
+# NB : numpy et torch sont importés localement dans chaque fonction qui en a
+# besoin. Les annotations (tuple[torch.Tensor, ...], np.ndarray) ne sont donc
+# jamais évaluées à l'import (from __future__ import annotations), et le module
+# reste importable sans torch (tests de logique, intégration continue).
 
 
 # ---------------------------------------------------------------------------
@@ -21,8 +28,7 @@ from typing import Optional
 # ---------------------------------------------------------------------------
 
 def compute_attention_entropy(
-
-  attentions: tuple[torch.Tensor, ...],
+    attentions: tuple[torch.Tensor, ...],
     layer_group: Optional[str] = "all",
 ) -> dict:
     """
@@ -107,6 +113,7 @@ def compute_clmi_matrix(
 ) -> dict:
     """Compute CLMI for a set of layer pairs (defaults to early↔late)."""
     import numpy as np
+
     n = len(hidden_states)
     if layer_pairs is None:
         # Early ↔ late pairs as in Girn et al. cross-network connectivity

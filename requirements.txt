@@ -8,6 +8,7 @@ pyyaml==6.0.1
 streamlit==1.32.2
 matplotlib==3.8.4
 plotly==5.18.0
+# Utilisés dans le code mais absents de l'ancienne liste (versions non épinglées) :
 peft
 sentence-transformers
 ollama
