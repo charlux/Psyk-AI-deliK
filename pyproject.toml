@@ -1,26 +1,30 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "Psyk-AI-deliK"
 version = "0.1.0"
-authors = [
-    { name = "charlux", email = "your-email@example.com" }
-]
-description = "A brief description of your project."
+description = "Exploratory research prototype: modulating and rewarding language-model outputs (RLEF), inspired by the neuroscience of psychedelics."
 readme = "README.md"
+requires-python = ">=3.11"
 license = { text = "MIT" }
-homepage = "https://github.com/charlux/Psyk-AI-deliK"
+authors = [
+    { name = "Jean-Charles Marie (charlux)", email = "marie.jean.charles@gmail.com" }
+]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
+# Les dépendances sont celles de requirements.txt (une seule liste à maintenir).
+dynamic = ["dependencies"]
 
-[tool.poetry.dependencies]
-python = "^3.6"
-dependencies = [  # List your project dependencies here
-    "requests",
-    "numpy",
-]
+[project.urls]
+Homepage = "https://github.com/charlux/Psyk-AI-deliK"
+
+[tool.setuptools]
+packages = ["psychaidelique"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
