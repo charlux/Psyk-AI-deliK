@@ -8,7 +8,7 @@ This is the missing piece that makes RLEF a true training paradigm
 rather than inference-time modulation only.
 
 Usage:
-    python -m rlef.trainer \
+    python -m psychaidelique.trainer \
         --model mistralai/Mistral-7B-v0.3 \
         --profile psilocybin \
         --dose 0.7 \
@@ -64,6 +64,8 @@ class RLEFTrainingConfig:
     device:              str   = "auto"       # auto | mps | cuda | cpu
     seed:                int   = 42
     log_file:            str   = "rlef_training_log.jsonl"
+    # Par défaut, refuse d'entraîner quand la cohérence (CRS) n'est pas mesurée.
+    allow_unmeasured_coherence: bool = False
 
     def __post_init__(self):
         if self.lora_target_modules is None:
@@ -329,6 +331,16 @@ def reinforce_step(
 # ---------------------------------------------------------------------------
 
 def train(config: RLEFTrainingConfig):
+    # Garde-fou vérifié avant tout chargement de modèle : sans mesure de cohérence,
+    # la récompense ne contient que PEV et DTS (voir check_coherence_measured).
+    from .reward_model import RLEFRewardModel, check_coherence_measured
+    reward_model = RLEFRewardModel(inference_only=True)
+    if not check_coherence_measured(reward_model, config.allow_unmeasured_coherence):
+        logger.warning(
+            "CRS non mesuré : la récompense ne pénalise pas l'incohérence "
+            "(--allow-unmeasured-coherence activé)."
+        )
+
     torch.manual_seed(config.seed)
     Path(config.output_dir).mkdir(parents=True, exist_ok=True)
     log_path = Path(config.output_dir) / config.log_file
@@ -337,9 +349,6 @@ def train(config: RLEFTrainingConfig):
 
     model, tokenizer = load_model_and_tokenizer(config)
     ref_model = load_reference_model(config)
-
-    from .reward_model import RLEFRewardModel
-    reward_model = RLEFRewardModel(inference_only=True)
 
     optimizer = AdamW(filter(lambda p: p.requires_grad, model.parameters()), lr=config.lr)
 
@@ -391,6 +400,11 @@ def parse_args() -> RLEFTrainingConfig:
     parser.add_argument("--batch",   type=int,   default=4)
     parser.add_argument("--output",  default="./rlef_checkpoints")
     parser.add_argument("--kl",      type=float, default=0.02)
+    parser.add_argument(
+        "--allow-unmeasured-coherence", action="store_true",
+        help="Autorise l'entraînement alors que la cohérence (CRS) n'est pas mesurée "
+             "(la récompense ne contient alors que PEV et DTS).",
+    )
     args = parser.parse_args()
 
     return RLEFTrainingConfig(
@@ -402,6 +416,7 @@ def parse_args() -> RLEFTrainingConfig:
         batch_size=args.batch,
         output_dir=args.output,
         kl_coeff=args.kl,
+        allow_unmeasured_coherence=args.allow_unmeasured_coherence,
     )
 
 

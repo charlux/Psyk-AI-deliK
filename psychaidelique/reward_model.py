@@ -62,6 +62,9 @@ class RLEFRewardOutput:
     crs:               dict  = field(default_factory=dict)
     profile:           str   = "psilocybin"
     weights:           RLEFWeights = field(default_factory=RLEFWeights)
+    # False quand la cohérence (CRS) n'a pas été calculée : aucune pénalité de
+    # cohérence n'est alors appliquée au score (crs_score vaut 1.0 par défaut).
+    crs_measured:      bool  = False
 
     def summary(self) -> str:
         return (
@@ -70,6 +73,7 @@ class RLEFRewardOutput:
             f"  PEV           : {self.pev.get('PEV', 'n/a')}\n"
             f"  Attention AE  : {self.attention_entropy.get('mean_AE', 'n/a')}\n"
             f"  DTS           : {self.dts.get('DTS', 'n/a')}\n"
+            f"  CRS           : {self.crs.get('CRS', 'n/a (not measured, no coherence penalty)')}\n"
             f"╚{'═'*30}╝"
         )
 
@@ -85,6 +89,15 @@ class RLEFRewardModel:
         self.tokenizer = tokenizer
         self.inference_only = inference_only or (hf_model is None)
         self.baseline_perplexity = baseline_perplexity
+
+    @property
+    def measures_coherence(self) -> bool:
+        """True si le score de cohérence (CRS) est réellement calculé.
+
+        Même condition que celle de calculate_reward() : il faut un modèle
+        Hugging Face et ne pas être en mode inférence seule.
+        """
+        return (not self.inference_only) and self.hf_model is not None
 
     def calculate_reward(
         self,
@@ -155,7 +168,29 @@ class RLEFRewardModel:
             crs=crs_result,
             profile=profile,
             weights=W,
+            crs_measured=bool(crs_result),
         )
+
+
+def check_coherence_measured(reward_model: "RLEFRewardModel", allow_unmeasured: bool = False) -> bool:
+    """Garde-fou avant un entraînement sur cette récompense.
+
+    Sans mesure de cohérence (CRS), la récompense ne contient que PEV et DTS :
+    elle peut favoriser une sortie divergente mais incohérente. Par défaut on
+    refuse (RuntimeError) ; ``allow_unmeasured=True`` passe outre en connaissance
+    de cause. Renvoie True si la cohérence est mesurée, False sinon.
+    """
+    if reward_model.measures_coherence:
+        return True
+    if not allow_unmeasured:
+        raise RuntimeError(
+            "Entraînement refusé : la cohérence (CRS) n'est pas mesurée, donc la "
+            "récompense ne contient que PEV et DTS et peut favoriser une sortie "
+            "divergente mais incohérente. Pour passer outre en connaissance de "
+            "cause, relancez avec --allow-unmeasured-coherence."
+        )
+    return False
+
 
 if __name__ == "__main__":
     # Test rapide en mode inference_only (compatible OneTwo)

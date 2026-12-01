@@ -171,6 +171,8 @@ class PsychedelicWrapper:
         result = self.reward_model.calculate_reward(**kwargs)
         return {
             "reward_score": result.reward_score,
+            # False : cohérence non mesurée, donc aucune pénalité de cohérence dans le score
+            "crs_measured": result.crs_measured,
             "metrics": {
                 "PEV": result.pev,
                 "AE": result.attention_entropy,
