@@ -136,17 +136,18 @@ class PsychedelicWrapper:
 
     # ------------------------------------------------------------------
     def generate_baseline(self, prompt: str) -> str:
-        """Generate sober baseline at temperature=1.0 (no psychedelic modulation)."""
+        """Generate the sober reference: exactly what the "sober" profile would produce.
+
+        Sober is the standard (entropy factor 1.0, i.e. temperature = temperature_base,
+        1.0 by default). The reference is therefore always generated like a sober run,
+        whatever temperature_base is configured.
+        """
         saved_state = self.current_state.copy()
         self.current_state["current_entropy"] = 1.0
-        # Temporarily override temperature
-        baseline_config = {**self.config, "temperature_base": 1.0}
-        _orig_config = self.config
-        self.config = baseline_config
-        result = self.generate(prompt)
-        self.config = _orig_config
-        self.current_state = saved_state
-        return result
+        try:
+            return self.generate(prompt)
+        finally:
+            self.current_state = saved_state
 
     # ------------------------------------------------------------------
     def evaluate_output(self, prompt: str, generation: str, baseline: Optional[str] = None) -> dict:

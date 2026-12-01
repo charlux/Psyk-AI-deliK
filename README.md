@@ -37,7 +37,7 @@ This repository is an exploratory research prototype. It does not publish any va
 
 - **The table above is a set of working hypotheses**, not validated mappings between brain mechanisms and model behaviour.
 - **Profile values and reward weights are hand-set demonstration values.** They are not calibrated to doses, pharmacokinetics or subjective intensity. The dose slider scales a profile's entropy linearly.
-- **In the current code, the profile mostly sets the sampling temperature** (base temperature × the profile's entropy). `PsychedelicAttention`, `CrossLayerBridge` and `REBUSPriorRelaxer` are prototypes that are not yet wired into text generation.
+- **In the current code, the profile mostly sets the sampling temperature** (base temperature × the profile's entropy; the default base temperature is 1.0). `PsychedelicAttention`, `CrossLayerBridge` and `REBUSPriorRelaxer` are prototypes that are not yet wired into text generation.
 - **PEV and DTS are semantic proxies** (embedding distances scaled between 0 and 1). They measure a difference or a spread, not quality, and not a psychedelic-like state.
 
 ---
@@ -73,7 +73,7 @@ psychaidelique/
 | `dmt` | 4.0 | Global | Complete predictive collapse |
 | `ayahuasca` | 2.5 | Idiosyncratic | High-variance reconfiguration |
 
-Profile names are case-insensitive; an unknown name raises a `ValueError` (there is no silent fallback to another profile). The `sober` profile samples at the base temperature (0.7), whereas the reference stream used by PEV samples at 1.0: a `sober` run therefore does not give a PEV of zero.
+Profile names are case-insensitive; an unknown name raises a `ValueError` (there is no silent fallback to another profile). The `sober` profile is the reference standard (entropy factor 1.0, sampling temperature 1.0). The reference stream used by PEV is generated exactly like a `sober` run, and a dose of 0.0 gives the same temperature.
 
 ---
 
