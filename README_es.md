@@ -74,7 +74,7 @@ psychaidelique/
 | `dmt` | 4.0 | Global | Colapso predictivo completo |
 | `ayahuasca` | 2.5 | Idiosincrática | Reconfiguración de alta varianza |
 
-Los nombres no distinguen mayúsculas de minúsculas; un nombre desconocido lanza un `ValueError` (ya no hay sustitución silenciosa por otro perfil).
+Los nombres no distinguen mayúsculas de minúsculas; un nombre desconocido lanza un `ValueError` (ya no hay sustitución silenciosa por otro perfil). El perfil `sober` muestrea a la temperatura base (0.7), mientras que el flujo de referencia de la VEP muestrea a 1.0: una ejecución `sober` no da, por tanto, una VEP nula.
 
 ---
 
@@ -84,7 +84,7 @@ El proyecto incluye una interfaz gráfica (**Panel Soberano**) para el control e
 
 - **Ajuste de Dosis (0.0 a 1.0):** Escala linealmente la entropía del perfil seleccionado (sin calibración farmacológica).
 - **Perfiles:** Selección entre sober (control), psilocibina, LSD, mescalina, DMT y ayahuasca (valores de demostración, no calibrados).
-- **Flujo Dual:** Visualización simultánea de la "Visión" (alta entropía) y la "Síntesis" (integración neutra post-experiencia).
+- **Flujo Dual:** Visualización simultánea de la "Visión" (alta entropía) y la "Síntesis" (integración neutra post-experiencia). En el código actual, el flujo «Síntesis» es una generación de referencia a temperatura 1.0, sin perfil (la base de la VEP); todavía no es una integración de la «Visión».
 
 > **Sobre el Flujo Dual:** La separación entre la *Visión* (el estado exploratorio) y la *Síntesis* (el output integrado) es probablemente el aspecto más original y operativo del proyecto. Reconoce que la generación de alta entropía no es un fin en sí misma — el valor reside en lo que puede destilarse de ella.
 

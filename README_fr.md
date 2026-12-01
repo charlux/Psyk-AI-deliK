@@ -88,7 +88,7 @@ Psyk-AI-deliK propose les profils suivants (valeurs de démonstration, non calib
 | `dmt` | 4.0 | Global | Effondrement prédictif complet |
 | `ayahuasca` | 2.5 | Idiosyncratique | Reconfiguration à haute variance |
 
-Les noms ne sont pas sensibles à la casse ; un nom inconnu lève une `ValueError` (plus de repli silencieux sur un autre profil).
+Les noms ne sont pas sensibles à la casse ; un nom inconnu lève une `ValueError` (plus de repli silencieux sur un autre profil). Le profil `sober` échantillonne à la température de base (0.7), alors que le flux de référence du PEV échantillonne à 1.0 : une exécution `sober` ne donne donc pas un PEV nul.
 
 ---
 
@@ -98,7 +98,7 @@ Le projet dispose d'une interface graphique (**Tableau de Bord Souverain**) perm
 
 * **Réglage de la Dose (0.0 à 1.0) :** Met à l'échelle linéairement l'entropie du profil choisi (sans étalonnage pharmacologique).
 * **Mesures affichées :** PEV, DTS et score de récompense, plus AE, CLMI et CRS quand un modèle Hugging Face est chargé (« n/a » sinon). L'échelle de Shulgin n'est plus affichée : aucun étalonnage ne la relie à ces mesures.
-* **Double Flux :** Visualisation simultanée de la *Vision* (entropie élevée) et de la *Synthèse* (intégration neutre).
+* **Double Flux :** Visualisation simultanée de la *Vision* (entropie élevée) et de la *Synthèse* (intégration neutre). Dans le code actuel, le flux *Synthèse* est une génération de référence à température 1.0, sans profil (la base du PEV) ; ce n'est pas encore une intégration de la *Vision*.
 
 ---
 
@@ -148,7 +148,7 @@ Le système s'articule désormais autour de deux moteurs :
 ### 3. Dual-Stream Vision/Synthesis
 Chaque sollicitation du système (`full_run()`) génère désormais deux flux parallèles :
 1.  **Vision** : L'output brut de l'état modifié (haute entropie).
-2.  **Synthesis** : L'intégration sémantique sobre servant de référence analytique.
+2.  **Synthesis** : Génération de référence à température 1.0, sans profil, qui sert de base au calcul du PEV. Ce n'est pas (encore) une intégration de la *Vision*.
 
 ---
 

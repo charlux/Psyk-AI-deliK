@@ -74,7 +74,7 @@ psychaidelique/
 | `dmt` | 4.0 | Global | Colapso preditivo completo |
 | `ayahuasca` | 2.5 | Idiossincrática | Reconfiguração de alta variância |
 
-Os nomes não diferenciam maiúsculas de minúsculas; um nome desconhecido levanta um `ValueError` (não há mais substituição silenciosa por outro perfil).
+Os nomes não diferenciam maiúsculas de minúsculas; um nome desconhecido levanta um `ValueError` (não há mais substituição silenciosa por outro perfil). O perfil `sober` amostra na temperatura base (0.7), enquanto o fluxo de referência da VEP amostra em 1.0: uma execução `sober` não dá, portanto, uma VEP nula.
 
 ---
 
@@ -84,7 +84,7 @@ O projeto inclui uma interface gráfica (**Painel Soberano**) para controle em t
 
 - **Ajuste de Dose (0.0 a 1.0):** Escala linearmente a entropia do perfil selecionado (sem calibração farmacológica).
 - **Perfis:** Seleção entre sober (controle), psilocibina, LSD, mescalina, DMT e ayahuasca (valores de demonstração, não calibrados).
-- **Fluxo Duplo:** Visualização simultânea da "Visão" (alta entropia) e da "Síntese" (integração neutra pós-experiência).
+- **Fluxo Duplo:** Visualização simultânea da "Visão" (alta entropia) e da "Síntese" (integração neutra pós-experiência). No código atual, o fluxo «Síntese» é uma geração de referência na temperatura 1.0, sem perfil (a base da VEP); ainda não é uma integração da «Visão».
 
 > **Sobre o Fluxo Duplo:** A separação entre a *Visão* (o estado exploratório) e a *Síntese* (o output integrado) é provavelmente o aspecto mais original e operacional do projeto. Reconhece que a geração de alta entropia não é um fim em si mesma — o valor reside no que pode ser destilado dela. No Brasil, onde a ayahuasca é legal e objeto de pesquisa científica séria desde 1987, essa distinção entre experiência e integração ressoa com uma tradição já estabelecida.
 

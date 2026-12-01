@@ -73,7 +73,7 @@ psychaidelique/
 | `dmt` | 4.0 | Global | Complete predictive collapse |
 | `ayahuasca` | 2.5 | Idiosyncratic | High-variance reconfiguration |
 
-Profile names are case-insensitive; an unknown name raises a `ValueError` (there is no silent fallback to another profile).
+Profile names are case-insensitive; an unknown name raises a `ValueError` (there is no silent fallback to another profile). The `sober` profile samples at the base temperature (0.7), whereas the reference stream used by PEV samples at 1.0: a `sober` run therefore does not give a PEV of zero.
 
 ---
 
@@ -83,7 +83,7 @@ The project includes a graphical interface (**Sovereign Dashboard**) for real-ti
 
 - **Dose Adjustment (0.0 to 1.0):** Scales the selected profile's entropy linearly (no pharmacological calibration).
 - **Profiles:** Selection between sober (control), psilocybin, LSD, mescaline, DMT and ayahuasca (demonstration values, not calibrated).
-- **Dual Stream:** Simultaneous visualization of the "Vision" (high entropy) and the "Synthesis" (neutral post-experience integration).
+- **Dual Stream:** Simultaneous visualization of the "Vision" (high entropy) and the "Synthesis" (neutral post-experience integration). In the current code, the "Synthesis" stream is a reference generation at temperature 1.0 with no profile (the baseline used by PEV); it is not yet an integration of the "Vision" output.
 
 > **On the Dual Stream:** The separation between *Vision* (the exploratory state) and *Synthesis* (the integrated output) is arguably the most operationally original aspect of this project. It acknowledges that high-entropy generation is not an end in itself — the value lies in what can be distilled from it. This distinction is what separates Psyk-AI-deliK from mere noise injection.
 
