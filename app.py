@@ -1,20 +1,12 @@
 import streamlit as st
 from psychaidelique.wrapper import PsychedelicWrapper
+from psychaidelique.profiles import PsychedelicLibrary
+from psychaidelique.display import summarize_metrics, format_value
 from psychaidelique.config import CONFIG
 import os
 
-def get_shulgin_info(ves_score):
-    """Calculates the Shulgin Rating and color based on VES score."""
-    if ves_score < 2.0:
-        return "+/-", "Threshold Action", "#6c757d"  # Gray
-    elif 2.0 <= ves_score < 5.0:
-        return "+", "Certain Activity", "#007bff"     # Blue
-    elif 5.0 <= ves_score < 7.5:
-        return "++", "Apparent Action", "#28a745"     # Green
-    elif 7.5 <= ves_score < 9.0:
-        return "+++", "Total Engagement", "#fd7e14"   # Orange
-    else:
-        return "++++", "Peak Experience", "#6f42c1"  # Purple
+# NB : l'ancien badge « échelle de Shulgin » (VES/SPD) a été retiré : le moteur ne
+# produit pas ces grandeurs et aucun étalonnage ne relie ses mesures à cette échelle.
 
 # --- PAGE CONFIG ---
 st.set_page_config(page_title="Psyk-AI-deliK", page_icon="🍄", layout="wide")
@@ -34,12 +26,15 @@ selected_model = st.sidebar.selectbox("Target Model", ["mistral", "dolphin-mistr
 
 st.sidebar.markdown("---")
 st.sidebar.header("💊 Digital Pharmacopeia")
-substance = st.sidebar.selectbox("Substance", ["sober", "LSD", "DMT", "Ayahuasca", "Psilocybin", "Ketamine"])
+# Le menu est construit à partir de la bibliothèque de profils : il ne peut plus
+# proposer une substance sans profil (cause du repli silencieux sur LSD).
+SUBSTANCE_LABELS = {"lsd": "LSD", "dmt": "DMT"}
+substance = st.sidebar.selectbox(
+    "Substance",
+    PsychedelicLibrary().list_substances(),
+    format_func=lambda s: SUBSTANCE_LABELS.get(s, s.capitalize()),
+)
 dose = st.sidebar.slider("Dose (Dose-Response)", 0.0, 1.0, 0.5, step=0.1)
-
-# Entropy logic linkage
-target_entropy = 1.0 + (dose * 1.5) if substance != "sober" else 1.0
-st.sidebar.info(f"Target Entropy: {target_entropy:.2f}")
 
 # --- MAIN INTERFACE ---
 prompt = st.text_area("Enter your prompt (Logos Deconstruction):", 
@@ -53,12 +48,15 @@ def load_wrapper(model_name):
 
 wrapper = load_wrapper(selected_model)
 try:
-    wrapper.set_consciousness(substance, dose)
+    state = wrapper.set_consciousness(substance, dose)
 except ValueError as exc:
-    # Substance proposée dans le menu mais sans profil dans PsychedelicLibrary
-    # (ex. "Ketamine") : on l'affiche au lieu de retomber en silence sur LSD.
+    # Filet de sécurité : substance sans profil dans PsychedelicLibrary. On
+    # l'affiche au lieu de retomber en silence sur LSD (ancien comportement).
     st.error(str(exc))
     st.stop()
+
+# Entropie réellement appliquée (celle de la bibliothèque, pas une formule locale).
+st.sidebar.info(f"Target Entropy: {state['current_entropy']:.2f}")
 
 if st.button("🚀 Launch Inference"):
     if prompt:
@@ -70,16 +68,11 @@ if st.button("🚀 Launch Inference"):
                 # 2. EVALUATION (RLEF Metrics)
                 reward_data = wrapper.evaluate_output(prompt, generation)
                 
-                # Metric Extraction
-                if isinstance(reward_data, dict):
-                    ves_score = reward_data.get("metrics", {}).get("escape_velocity", 0.0)
-                    spd_score = reward_data.get("metrics", {}).get("divergent_thinking", 0.0)
-                else:
-                    ves_score = reward_data
-                    spd_score = 0.0
+                # Metric extraction: only what evaluate_output() really returns
+                # (None -> displayed as "n/a", never as a fake 0.00)
+                values = summarize_metrics(reward_data)
                 
-                # 3. SHULGIN RATING
-                rating, label, color = get_shulgin_info(ves_score)
+                # 3. No Shulgin rating: no calibration links the engine's measures to that scale.
 
                 # --- DISPLAY RESULTS ---
                 st.subheader("Model Response:")
@@ -87,29 +80,30 @@ if st.button("🚀 Launch Inference"):
                 
                 st.markdown("---")
                 
-                # Shulgin UI Component (The Badge)
-                st.markdown(f"""
-                    <div style="display: flex; align-items: center; gap: 20px; background-color: {color}15; padding: 20px; border-radius: 12px; border-left: 6px solid {color}; margin-bottom: 25px;">
-                        <div style="font-size: 45px; font-weight: bold; color: {color}; min-width: 110px; text-align: center; font-family: 'Courier New', Courier, monospace;">
-                            {rating}
-                        </div>
-                        <div>
-                            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">Shulgin Rating Scale</div>
-                            <div style="font-size: 24px; font-weight: bold; color: {color};">{label}</div>
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                # Metrics Columns
+                # Metrics columns (only what the engine really measures)
                 col1, col2, col3 = st.columns(3)
-                col1.metric("Semantic Escape (VES)", f"{ves_score:.2f}")
-                col2.metric("Divergent Thinking (SPD)", f"{spd_score:.2f}")
-                col3.metric("Shulgin Status", rating)
+                col1.metric("Semantic Escape (PEV)", format_value(values["PEV"]))
+                col2.metric("Divergent Thinking (DTS)", format_value(values["DTS"]))
+                col3.metric("RLEF Reward", format_value(values["reward_score"], 3))
+                col4, col5, col6 = st.columns(3)
+                col4.metric("Attention Entropy (AE)", format_value(values["AE"]))
+                col5.metric("Cross-Layer Coupling (CLMI)", format_value(values["CLMI"]))
+                col6.metric("Coherence (CRS)", format_value(values["CRS"]))
                 
-                # Divergent Thinking Progress Bar
-                st.write(f"**Creativity Flow (SPD):**")
-                st.progress(min(spd_score / 10.0, 1.0))
-                st.caption("SPD quantifies the richness of non-linear associations.")
+                # Divergent Thinking progress bar (DTS is scaled between 0 and 1)
+                if values["DTS"] is not None:
+                    st.write("**Divergent Thinking (DTS):**")
+                    st.progress(min(max(values["DTS"], 0.0), 1.0))
+                st.caption(
+                    "PEV and DTS are semantic proxies (embedding distances scaled to 0-1): "
+                    "they measure a difference or a spread, not quality and not a psychedelic-like state. "
+                    "'n/a' means the measure was not computed."
+                )
+                if not values["crs_measured"]:
+                    st.warning(
+                        "Coherence (CRS) is not measured: no coherence penalty is applied to the reward score. "
+                        "AE, CLMI and CRS need a loaded Hugging Face model."
+                    )
                 
                 if isinstance(reward_data, dict) and len(reward_data) > 1:
                     with st.expander("Detailed Semantic Diagnostic"):
