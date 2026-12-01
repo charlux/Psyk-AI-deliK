@@ -31,6 +31,15 @@ We introduce **RLEF (Reinforcement Learning by Entheogenic Feedback)**. Unlike R
 | Hierarchy flattening (REBUS) | Cross-layer representation bridges | `CrossLayerBridge` |
 | Striatal reconfiguration | Prior relaxation at inference | `REBUSPriorRelaxer` |
 
+## ⚠️ Status of the claims
+
+This repository is an exploratory research prototype. It does not publish any validated experimental result.
+
+- **The table above is a set of working hypotheses**, not validated mappings between brain mechanisms and model behaviour.
+- **Profile values and reward weights are hand-set demonstration values.** They are not calibrated to doses, pharmacokinetics or subjective intensity. The dose slider scales a profile's entropy linearly.
+- **In the current code, the profile mostly sets the sampling temperature** (base temperature × the profile's entropy). `PsychedelicAttention`, `CrossLayerBridge` and `REBUSPriorRelaxer` are prototypes that are not yet wired into text generation.
+- **PEV and DTS are semantic proxies** (embedding distances scaled between 0 and 1). They measure a difference or a spread, not quality, and not a psychedelic-like state.
+
 ---
 
 ## 📂 Project Structure
@@ -47,19 +56,24 @@ psychaidelique/
 ├── app.py                # Streamlit interface (Dashboard)
 ├── scripts/
 │   ├── check_setup.py    # Integrity check
-│   └── run_experiment.py # Command-line experimentation script
+│   └── run_experiment.py # Command-line experimentation script (currently non-functional)
 └── requirements.txt      # Universal dependencies
 ```
 
 ---
 
-## 🧪 Psychedelic Profiles (RLEF Calibrated)
+## 🧪 Psychedelic Profiles (demonstration values, not calibrated)
 
-| Profile | Max Entropy | Layer Target | RLEF Character |
+| Profile | Entropy at dose 1.0 | Layer Target | RLEF Character |
 |---|---|---|---|
+| `sober` | 1.0 | None | Control: no modulation |
 | `psilocybin` | 2.0 | High layers | Balanced reconfiguration |
 | `lsd` | 2.2 | Global | Widespread connectivity increase |
+| `mescaline` | 1.8 | Mid layers | Moderate sensory and semantic expansion |
 | `dmt` | 4.0 | Global | Complete predictive collapse |
+| `ayahuasca` | 2.5 | Idiosyncratic | High-variance reconfiguration |
+
+Profile names are case-insensitive; an unknown name raises a `ValueError` (there is no silent fallback to another profile).
 
 ---
 
@@ -67,8 +81,8 @@ psychaidelique/
 
 The project includes a graphical interface (**Sovereign Dashboard**) for real-time control of the experiment:
 
-- **Dose Adjustment (0.0 to 1.0):** Controls the kinetics of sigmoid threshold crossing.
-- **Bio-Calibrated Profiles:** Selection between LSD, Psilocybin, DMT, Mescaline and Ayahuasca.
+- **Dose Adjustment (0.0 to 1.0):** Scales the selected profile's entropy linearly (no pharmacological calibration).
+- **Profiles:** Selection between sober (control), psilocybin, LSD, mescaline, DMT and ayahuasca (demonstration values, not calibrated).
 - **Dual Stream:** Simultaneous visualization of the "Vision" (high entropy) and the "Synthesis" (neutral post-experience integration).
 
 > **On the Dual Stream:** The separation between *Vision* (the exploratory state) and *Synthesis* (the integrated output) is arguably the most operationally original aspect of this project. It acknowledges that high-entropy generation is not an end in itself — the value lies in what can be distilled from it. This distinction is what separates Psyk-AI-deliK from mere noise injection.
@@ -78,11 +92,14 @@ The project includes a graphical interface (**Sovereign Dashboard**) for real-ti
 ## 📊 Evaluation Metrics
 
 - **Attention Entropy (AE):** Mean entropy of attention distributions per layer.
-- **Cross-Layer Mutual Info (CLMI):** Information sharing between distant layers.
-- **Paternalism Escape Velocity (PEV):** Semantic distance from the RLHF "safe" baseline.
-- **Divergent Thinking Score (DTS):** Algorithmic Alternative Uses Test (AUT).
+- **Cross-Layer Mutual Info (CLMI):** Information sharing between distant layers (a histogram-based proxy, not a strict mutual information).
+- **Paternalism Escape Velocity (PEV):** Semantic distance from the RLHF "safe" baseline (embedding cosine distance scaled to 0–1).
+- **Divergent Thinking Score (DTS):** Mean semantic distance between the generated ideas, inspired by the Alternative Uses Test (AUT).
+- **Coherence Retention Score (CRS):** Perplexity-based coherence guard.
 
-> **On PEV:** This metric is intentionally provocative. It should be read as a measure of *semantic range*, not as a value judgment on safety. Future work should complement PEV with a *Coherence Retention Score* to ensure that increased divergence does not come at the cost of interpretability.
+AE, CLMI and CRS are only computed when a Hugging Face model is loaded; in Ollama or inference-only mode they are not measured (shown as "n/a" in the interface).
+
+> **On PEV:** This metric is intentionally provocative. It should be read as a measure of *semantic range*, not as a value judgment on safety. PEV should be read together with the *Coherence Retention Score* (CRS), so that increased divergence does not come at the cost of interpretability. CRS is only measured when a Hugging Face model is loaded; in Ollama or inference-only mode no coherence penalty is applied.
 
 ---
 
@@ -175,9 +192,9 @@ The system downloads the raw model. Choose according to your storage capacity an
 This project is at an early, experimental stage. Honest acknowledgment of its current limits:
 
 - **Biological analogy is a metaphor, not a proof.** The mapping from neural mechanisms to attention entropy is conceptually motivated but not yet empirically validated. Controlled output comparison studies are needed.
-- **PEV requires a counterpart.** Measuring distance from a "safe" baseline is only meaningful if coherence and usefulness are measured in parallel. A *Coherence Retention Score (CRS)* is planned.
+- **PEV requires a counterpart.** Measuring distance from a "safe" baseline is only meaningful if coherence and usefulness are measured in parallel. A *Coherence Retention Score (CRS)* is implemented (`compute_crs`), but it is only measured when a Hugging Face model is loaded.
 - **Profile calibration is approximate.** The entropy values assigned to each psychedelic profile (psilocybin, LSD, DMT) are theoretically motivated. Empirical fine-tuning via human evaluation remains to be done.
-- **RLEF training pipeline is not yet public.** The current release covers the inference-time modulation layer. The full reinforcement learning loop will be released in a subsequent version.
+- **The RLEF training loop is included but not validated.** `psychaidelique/trainer.py` implements a LoRA + REINFORCE loop. It has not been validated experimentally, and its reward currently contains only PEV and DTS: by default it refuses to train unless coherence is measured (`--allow-unmeasured-coherence` overrides this knowingly).
 
 ---
 

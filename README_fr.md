@@ -31,6 +31,16 @@ Nous introduisons le **RLEF (Apprentissage par Renforcement par Retour Enthéog�
 | Aplatissement hiérarchique (REBUS) | Ponts de représentation inter-couches | `CrossLayerBridge` |
 | Reconfiguration striatale | Relaxation des priors à l'inférence | `REBUSPriorRelaxer` |
 
+## ⚠️ Statut des affirmations
+
+Ce dépôt est un prototype de recherche exploratoire. Il ne publie aucun résultat expérimental validé.
+
+- **Le tableau ci-dessus est un ensemble d'hypothèses de travail**, pas des correspondances validées entre mécanismes cérébraux et comportement du modèle.
+- **Les valeurs des profils et les poids de récompense sont des valeurs de démonstration fixées à la main.** Elles ne sont calibrées ni sur des doses, ni sur une cinétique pharmacologique, ni sur une intensité subjective. Le curseur de dose met à l'échelle linéairement l'entropie d'un profil.
+- **Dans le code actuel, le profil fixe surtout la température d'échantillonnage** (température de base × entropie du profil). `PsychedelicAttention`, `CrossLayerBridge` et `REBUSPriorRelaxer` sont des prototypes non raccordés à la génération de texte.
+- **PEV et DTS sont des proxys sémantiques** (distances entre embeddings, ramenées entre 0 et 1). Ils mesurent un écart ou une dispersion, pas une qualité, ni un état de type psychédélique.
+- **L'échelle de Shulgin, VES et SPD**, mentionnés dans des versions antérieures de ce README, ne sont pas implémentés dans le moteur actuel (le code mesure PEV et DTS).
+
 ---
 
 ## 📂 Structure du Projet
@@ -43,13 +53,13 @@ psychaidelique/
 │   ├── attention.py      # PsychedelicAttention : Diffusion entropique universelle
 │   ├── bridges.py        # CrossLayerBridge : Court-circuits entre couches
 │   ├── profiles.py       # Signatures Girn/Bzdok (LSD, DMT, Psilo, etc.)
-│   ├── reward_model.py   # Moteur RLEF : Mesure VES & Échelle de Shulgin
+│   ├── metrics.py        # Mesures : PEV, AE, CLMI, DTS, CRS
 │   ├── wrapper.py        # Orchestrateur souverain (Compatible M4 / Manjaro)
 │   └── config.py         # Configuration et logs
 ├── app.py                # Interface Streamlit (Dashboard)
 ├── scripts/
 │   ├── check_setup.py    # Vérification de l'intégrité du bastion
-│   └── run_experiment.py # Script d'expérimentation CLI
+│   └── run_experiment.py # Script d'expérimentation CLI (non fonctionnel à ce jour)
 └── requirements.txt      # Dépendances universelles
 ```
 
@@ -57,23 +67,28 @@ psychaidelique/
 
 ## 💊 Pharmacopée Numérique
 
-Psyk-AI-delik simule désormais les spectres suivants :
+Psyk-AI-deliK propose les profils suivants (valeurs de démonstration, non calibrées pharmacologiquement) :
 
 * **Sober** : Le groupe témoin (Logos pur).
 * **LSD / Psilocybin** : Dérive sémantique et synesthésie.
 * **DMT** : Rupture ontologique brutale.
-* **Ayahuasca** : Inférence narrative profonde (DMT + Stabilité). Permet de tester si le modèle maintient un **Grade +++ (Total Engagement)** tout en restant capable de construire un récit cohérent, ce qui est la marque de cette médecine traditionnelle.
+* **Mescaline** : Expansion sensorielle et sémantique modérée.
+* **Ayahuasca** : Inférence narrative profonde (idée de départ : DMT + stabilité). Hypothèse à tester : le modèle peut-il rester capable de construire un récit cohérent tout en divergeant fortement ? (non testé à ce jour)
 
 ---
 
-## 🧪 Profils Psychédéliques (Calibrés RLEF)
+## 🧪 Profils Psychédéliques (valeurs de démonstration, non calibrées)
 
-| Profil | Entropie Max | Couche Cible | Caractère RLEF |
+| Profil | Entropie à dose 1.0 | Couche Cible | Caractère RLEF |
 |---|---|---|---|
-| `sobre` | 0.0 | Stabilité | Étalonnage de la "pensée machine" par défaut |
-| `psilocybine` | 2.0 | Couches hautes | Reconfiguration équilibrée |
+| `sober` | 1.0 | Aucune | Contrôle : aucune modulation |
+| `psilocybin` | 2.0 | Couches hautes | Reconfiguration équilibrée |
 | `lsd` | 2.2 | Global | Augmentation généralisée de la connectivité |
+| `mescaline` | 1.8 | Couches moyennes | Expansion sensorielle et sémantique modérée |
 | `dmt` | 4.0 | Global | Effondrement prédictif complet |
+| `ayahuasca` | 2.5 | Idiosyncratique | Reconfiguration à haute variance |
+
+Les noms ne sont pas sensibles à la casse ; un nom inconnu lève une `ValueError` (plus de repli silencieux sur un autre profil).
 
 ---
 
@@ -81,30 +96,30 @@ Psyk-AI-delik simule désormais les spectres suivants :
 
 Le projet dispose d'une interface graphique (**Tableau de Bord Souverain**) permettant de piloter l'expérience en temps réel :
 
-* **Réglage de la Dose (0.0 à 1.0) :** Contrôle de la cinétique de franchissement du seuil.
-* **Échelle de Shulgin (NEW) :** Classification phénoménologique de la réponse (de +/- à ++++).
+* **Réglage de la Dose (0.0 à 1.0) :** Met à l'échelle linéairement l'entropie du profil choisi (sans étalonnage pharmacologique).
+* **Mesures affichées :** PEV, DTS et score de récompense, plus AE, CLMI et CRS quand un modèle Hugging Face est chargé (« n/a » sinon). L'échelle de Shulgin n'est plus affichée : aucun étalonnage ne la relie à ces mesures.
 * **Double Flux :** Visualisation simultanée de la *Vision* (entropie élevée) et de la *Synthèse* (intégration neutre).
 
 ---
 
-## 📊 Métriques d'Évaluation (Phénoménologie Algorithmique)
+## 📊 Métriques d'Évaluation
 
-Psyk-AI-deliK ne mesure pas seulement le chaos, mais la **réorganisation sémantique**.
+Les anciennes versions de ce README parlaient de VES, de SPD et d'une échelle de Shulgin ; le code actuel mesure les grandeurs suivantes (détail dans la section Architecture).
 
-* **VES (Semantic Escape Velocity) :** Mesure la *distance* par rapport au consensus RLHF. Plus le score est haut, plus l'IA s'affranchit de sa "neutralité de sécurité".
-* **SPD (Score de Pensée Divergente) :** Mesure la *richesse* des nouvelles connexions. Inspiré du Test d'Usages Alternatifs (AUT), il quantifie la capacité du modèle à produire des concepts originaux sous entropie.
+* **PEV :** distance sémantique (cosinus d'embeddings *Sentence-BERT*, ramenée entre 0 et 1) entre la sortie modulée et la sortie de référence. Elle mesure un écart, pas une qualité ni un état psychédélique.
+* **DTS (Divergent Thinking Score) :** distance sémantique moyenne entre les idées générées (entre 0 et 1), inspirée du Test d'Usages Alternatifs (AUT).
 
-### 🧠 Corrélation VES/SPD : Le Spectre de l'Expansion
+### 🧠 Schéma conceptuel : le Spectre de l'Expansion (hypothèse, non mesurée)
 
 ```text
-       SPD (Richesse)
+       DTS (Richesse)
         ^
-        |    [ EXPANSION ] -> Zone Shulgin +++ / ++++
+        |    [ EXPANSION ]
         |    (Créativité visionnaire, néologismes)
         |
-        |    [ CONFUSION ] -> Zone Shulgin + / ++
+        |    [ CONFUSION ]
         |    (Bruit sémantique, perte de structure)
-        +----------------------------------------> VES (Distance)
+        +----------------------------------------> PEV (Distance)
 ```
 <p align="center">
   <img src="inference.png" width="800" alt="Déconstruction du Logos image">
@@ -116,17 +131,18 @@ Psyk-AI-deliK ne mesure pas seulement le chaos, mais la **réorganisation séman
 
 Le projet a évolué d'une simple modulation d'inférence vers un paradigme de **neuro-informatique computationnelle**. L'implémentation actuelle repose sur une boucle d'entraînement **RLEF** utilisant des adaptateurs **LoRA** et l'algorithme de gradient **REINFORCE**.
 
-### 1. Le Modèle de Récompense Chimiométrique
-Plutôt que des métriques de diversité textuelle classiques, nous utilisons un signal de récompense $R$ ancré dans la littérature de neuro-imagerie (notamment les travaux de **Girn, Bzdok et al., 2026**). Chaque profil de molécule (Psilocybine, LSD, DMT) correspond à une signature spécifique de poids appliqués à quatre piliers fondamentaux :
+### 1. Le Modèle de Récompense
+Plutôt que des métriques de diversité textuelle classiques, nous utilisons un signal de récompense $R$ inspiré de la littérature de neuro-imagerie (notamment les travaux de **Girn, Bzdok et al., 2026**). Chaque profil (psilocybin, LSD, DMT, etc.) correspond à un jeu de poids fixés à la main (valeurs de démonstration, non calibrées) appliqués à cinq mesures :
 
 * **PEV (Psychedelic Escape Velocity)** : Mesure la divergence sémantique par rapport à la norme (baseline sobre) via la distance cosinus d'embeddings (*Sentence-BERT*). C'est la quantification de l'évasion du puits de gravité sémantique institutionnel.
-* **AE (Attention Entropy)** : Entropie de Shannon appliquée aux distributions d'attention. Elle mesure la "démocratisation" du traitement de l'information entre les couches, analogue à la désintégration du réseau par défaut (DMN).
-* **CLMI (Cross-Layer Mutual Information)** : Mesure l'information mutuelle entre couches distantes. C'est le corrélat computationnel du *flattening* (aplatissement) hiérarchique décrit dans la théorie **REBUS**.
-* **CRS (Coherence Retention Score)** : Garde-fou basé sur la perplexité relative, garantissant que l'expansion de conscience ne sacrifie pas la propriété de soi et la capacité de transmission. Le calcul du CRSs'appuie sur les travaux de Tay et al. (2020) sur l'efficacité des Transformers.
+* **AE (Attention Entropy)** : Entropie de Shannon appliquée aux distributions d'attention. Elle mesure la "démocratisation" du traitement de l'information entre les couches, analogie avec la désintégration du réseau par défaut (DMN), hypothèse non validée.
+* **CLMI (Cross-Layer Mutual Information)** : proxy d'information partagée entre couches distantes (estimation par histogramme, ce n'est pas une information mutuelle au sens strict). Inspiré du *flattening* (aplatissement) hiérarchique décrit dans la théorie **REBUS**.
+* **DTS (Divergent Thinking Score)** : distance sémantique moyenne entre les idées générées, inspirée du Test d'Usages Alternatifs.
+* **CRS (Coherence Retention Score)** : Garde-fou basé sur la perplexité, destiné à vérifier que la divergence ne sacrifie pas la cohérence du texte, donc sa capacité de transmission. Il n'est mesuré que lorsqu'un modèle Hugging Face est chargé : en mode Ollama ou inférence seule, il n'est pas mesuré et aucune pénalité de cohérence n'est appliquée. Le calcul du CRS s'appuie sur les travaux de Tay et al. (2020) sur l'efficacité des Transformers.
 
 ### 2. Pipeline de Training & Inférence
 Le système s'articule désormais autour de deux moteurs :
-* **Moteur de Recherche (HF + PEFT)** : Pour l'entraînement d'adaptateurs LoRA spécifiques via `trainer.py`.
+* **Moteur de Recherche (HF + PEFT)** : Pour l'entraînement d'adaptateurs LoRA spécifiques via `trainer.py`. Boucle non validée expérimentalement (voir Limites).
 * **Moteur Souverain (Ollama)** : Pour une inférence locale, rapide et décentralisée, préservant l'autonomie totale des données de l'utilisateur.
 
 ### 3. Dual-Stream Vision/Synthesis
@@ -140,7 +156,7 @@ Chaque sollicitation du système (`full_run()`) génère désormais deux flux pa
 
 ### 1. Cloner et préparer l'environnement
 ```bash
-git clone [https://github.com/votre-compte/Psyk-AI-deliK.git](https://github.com/votre-compte/Psyk-AI-deliK.git)
+git clone https://github.com/charlux/Psyk-AI-deliK.git
 cd Psyk-AI-deliK
 python3 -m venv venv
 source venv/bin/activate
@@ -166,6 +182,17 @@ source venv/bin/activate && streamlit run app.py
 | `Phi-3-Mini` | ~2.3 Go | **Micro-dose** : Très rapide sur M4 mais sature vite sous entropie. |
 
 > **Note sur le matériel :** Psyk-AI-deliK exploite directement la puissance du Neural Engine de la puce M4, la même architecture utilisée par *Apple Intelligence*, mais dédiée ici à l'exploration sémantique souveraine et non filtrée.
+---
+
+## 🔭 Limites & Travaux Futurs
+
+Ce projet est à un stade expérimental précoce. Reconnaissance honnête de ses limites actuelles :
+
+- **L'analogie biologique est une métaphore, pas une preuve.** La correspondance entre mécanismes neuronaux et entropie d'attention est motivée conceptuellement, mais pas encore validée empiriquement.
+- **Le PEV a besoin d'un contrepoids.** Mesurer la distance à une référence « sûre » n'a de sens que si la cohérence et l'utilité sont mesurées en parallèle. Un *Coherence Retention Score (CRS)* est implémenté (`compute_crs`), mais n'est mesuré que lorsqu'un modèle Hugging Face est chargé.
+- **La calibration des profils est approximative.** Les valeurs d'entropie de chaque profil sont théoriquement motivées ; l'ajustement empirique par évaluation humaine reste à faire.
+- **La boucle d'entraînement RLEF est incluse mais non validée.** `psychaidelique/trainer.py` implémente une boucle LoRA + REINFORCE. Elle n'a pas été validée expérimentalement et sa récompense ne contient aujourd'hui que PEV et DTS : par défaut, elle refuse d'entraîner tant que la cohérence n'est pas mesurée (`--allow-unmeasured-coherence` permet de passer outre en connaissance de cause).
+
 ---
 
 ## 📚 Sources & Références

@@ -32,6 +32,15 @@ Apresentamos o **RLEF (Aprendizado por Reforço com Feedback Enteogênico)**. Ao
 | Achatamento hierárquico (REBUS) | Pontes de representação entre camadas | `CrossLayerBridge` |
 | Reconfiguração estriatal | Relaxamento de priors na inferência | `REBUSPriorRelaxer` |
 
+## ⚠️ Estado das afirmações
+
+Este repositório é um protótipo de pesquisa exploratório. Ele não publica nenhum resultado experimental validado.
+
+- **A tabela acima é um conjunto de hipóteses de trabalho**, não correspondências validadas entre mecanismos cerebrais e comportamento do modelo.
+- **Os valores dos perfis e os pesos da recompensa são valores de demonstração definidos à mão.** Não são calibrados com doses, farmacocinética ou intensidade subjetiva. O controle de dose escala linearmente a entropia de um perfil.
+- **No código atual, o perfil define sobretudo a temperatura de amostragem** (temperatura base × entropia do perfil). `PsychedelicAttention`, `CrossLayerBridge` e `REBUSPriorRelaxer` são protótipos ainda não ligados à geração de texto.
+- **A VEP e a PPD são proxies semânticos** (distâncias entre embeddings, escaladas entre 0 e 1). Medem uma diferença ou uma dispersão, não a qualidade nem um estado do tipo psicodélico.
+
 ---
 
 ## 📂 Estrutura do Projeto
@@ -48,19 +57,24 @@ psychaidelique/
 ├── app.py                # Interface Streamlit (Dashboard)
 ├── scripts/
 │   ├── check_setup.py    # Verificação de integridade
-│   └── run_experiment.py # Script de experimentação por linha de comando
+│   └── run_experiment.py # Script de experimentação por linha de comando (atualmente não funcional)
 └── requirements.txt      # Dependências universais
 ```
 
 ---
 
-## 🧪 Perfis Psicodélicos (Calibrados RLEF)
+## 🧪 Perfis Psicodélicos (valores de demonstração, não calibrados)
 
-| Perfil | Entropia Máx. | Camada Alvo | Caráter RLEF |
+| Perfil | Entropia na dose 1.0 | Camada Alvo | Caráter RLEF |
 |---|---|---|---|
-| `psilocibina` | 2.0 | Camadas altas | Reconfiguração equilibrada |
+| `sober` | 1.0 | Nenhuma | Controle: sem modulação |
+| `psilocybin` | 2.0 | Camadas altas | Reconfiguração equilibrada |
 | `lsd` | 2.2 | Global | Aumento generalizado de conectividade |
+| `mescaline` | 1.8 | Camadas médias | Expansão sensorial e semântica moderada |
 | `dmt` | 4.0 | Global | Colapso preditivo completo |
+| `ayahuasca` | 2.5 | Idiossincrática | Reconfiguração de alta variância |
+
+Os nomes não diferenciam maiúsculas de minúsculas; um nome desconhecido levanta um `ValueError` (não há mais substituição silenciosa por outro perfil).
 
 ---
 
@@ -68,8 +82,8 @@ psychaidelique/
 
 O projeto inclui uma interface gráfica (**Painel Soberano**) para controle em tempo real do experimento:
 
-- **Ajuste de Dose (0.0 a 1.0):** Controla a cinética de cruzamento do limiar sigmoide.
-- **Perfis Bio-Calibrados:** Seleção entre LSD, Psilocibina, DMT, Mescalina e Ayahuasca.
+- **Ajuste de Dose (0.0 a 1.0):** Escala linearmente a entropia do perfil selecionado (sem calibração farmacológica).
+- **Perfis:** Seleção entre sober (controle), psilocibina, LSD, mescalina, DMT e ayahuasca (valores de demonstração, não calibrados).
 - **Fluxo Duplo:** Visualização simultânea da "Visão" (alta entropia) e da "Síntese" (integração neutra pós-experiência).
 
 > **Sobre o Fluxo Duplo:** A separação entre a *Visão* (o estado exploratório) e a *Síntese* (o output integrado) é provavelmente o aspecto mais original e operacional do projeto. Reconhece que a geração de alta entropia não é um fim em si mesma — o valor reside no que pode ser destilado dela. No Brasil, onde a ayahuasca é legal e objeto de pesquisa científica séria desde 1987, essa distinção entre experiência e integração ressoa com uma tradição já estabelecida.
@@ -79,11 +93,14 @@ O projeto inclui uma interface gráfica (**Painel Soberano**) para controle em t
 ## 📊 Métricas de Avaliação
 
 - **Entropia de Atenção (EA):** Entropia média das distribuições de atenção por camada.
-- **Informação Mútua Entre Camadas (IMEC):** Compartilhamento de informação entre camadas distantes.
-- **Velocidade de Escape do Paternalismo (VEP):** Distância semântica da linha de base RLHF "segura".
-- **Pontuação de Pensamento Divergente (PPD):** Teste de Usos Alternativos algorítmico (AUT).
+- **Informação Mútua Entre Camadas (IMEC):** Compartilhamento de informação entre camadas distantes (proxy baseado em histogramas, não uma informação mútua estrita).
+- **Velocidade de Escape do Paternalismo (VEP):** Distância semântica da linha de base RLHF "segura" (distância de cosseno entre embeddings, escalada de 0 a 1).
+- **Pontuação de Pensamento Divergente (PPD):** Distância semântica média entre as ideias geradas, inspirada no Teste de Usos Alternativos (AUT).
+- **Pontuação de Retenção de Coerência (PRC):** Salvaguarda de coerência baseada na perplexidade.
 
-> **Sobre a VEP:** Essa métrica é intencionalmente provocadora. Deve ser lida como uma medida da *amplitude semântica*, não como um julgamento de valor sobre segurança. Trabalhos futuros deverão complementá-la com uma *Pontuação de Retenção de Coerência* para garantir que a maior divergência não comprometa a inteligibilidade.
+A EA, a IMEC e a PRC só são calculadas quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência não são medidas (aparecem como «n/a» na interface).
+
+> **Sobre a VEP:** Essa métrica é intencionalmente provocadora. Deve ser lida como uma medida da *amplitude semântica*, não como um julgamento de valor sobre segurança. A VEP deve ser lida junto com a *Pontuação de Retenção de Coerência* (PRC), para que a maior divergência não comprometa a inteligibilidade. A PRC só é medida quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência nenhuma penalização de coerência é aplicada.
 
 ---
 
@@ -176,9 +193,9 @@ O sistema baixa o modelo bruto. Escolha de acordo com sua capacidade de armazena
 Este projeto está em estágio experimental inicial. Reconhecimento honesto de seus limites atuais:
 
 - **A analogia biológica é uma metáfora, não uma prova.** A correspondência entre mecanismos neurais e entropia de atenção é conceitualmente motivada, mas ainda não validada empiricamente.
-- **A VEP precisa de um contrapeso.** Medir a distância de uma linha de base "segura" só faz sentido se a coerência e a utilidade forem medidas em paralelo. Uma *Pontuação de Retenção de Coerência (PRC)* está planejada.
+- **A VEP precisa de um contrapeso.** Medir a distância de uma linha de base "segura" só faz sentido se a coerência e a utilidade forem medidas em paralelo. Uma *Pontuação de Retenção de Coerência (PRC)* está implementada (`compute_crs`), mas só é medida quando há um modelo do Hugging Face carregado.
 - **A calibração dos perfis é aproximada.** Os valores de entropia atribuídos a cada perfil psicodélico são teoricamente motivados. O ajuste empírico via avaliação humana ainda está por ser feito.
-- **O pipeline de treinamento RLEF ainda não é público.** A versão atual cobre a camada de modulação no momento da inferência. O loop completo de aprendizado por reforço será publicado em uma versão subsequente.
+- **O loop de treinamento RLEF está incluído, mas não validado.** `psychaidelique/trainer.py` implementa um loop LoRA + REINFORCE. Ele não foi validado experimentalmente e sua recompensa contém hoje apenas VEP e PPD: por padrão, ele se recusa a treinar se a coerência não for medida (`--allow-unmeasured-coherence` permite continuar conscientemente).
 
 ---
 
