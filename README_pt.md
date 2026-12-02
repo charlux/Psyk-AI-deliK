@@ -3,7 +3,7 @@
 </p>
 # 🍄 Psyk-AI-deliK
 
-> **Traduzir a impressão neural dos psicodélicos em um framework de inferência modular para Grandes Modelos de Linguagem via Aprendizado por Reforço com Feedback Enteogênico (RLEF).**
+> **Traduzir a impressão neural dos psicodélicos em um framework de inferência modular para Grandes Modelos de Linguagem via Aprendizado por Reforço a partir de Feedback Enteogênico (RLEF).**
 
 🌐 [English](README.md) · [Français](README_fr.md) · [Español](README_es.md)
 
@@ -22,7 +22,7 @@ Em 6 de abril de 2026, o BOLD Psychedelic Consortium publicou uma mega-análise 
 
 **Psyk-AI-deliK** faz a pergunta: *como seria um "modo psicodélico" para um Grande Modelo de Linguagem, guiado pela liberdade cognitiva?*
 
-Apresentamos o **RLEF (Aprendizado por Reforço com Feedback Enteogênico)**. Ao contrário do RLHF, que tende a normalizar os outputs dos LLMs sob uma lente paternalista de "segurança", o RLEF alinha os pesos do modelo com a **expansão fenomenológica** relatada em estados enteogênicos, recompensando o pensamento semântico divergente e o fluxo informacional de alta entropia.
+Apresentamos o **RLEF (Aprendizado por Reforço a partir de Feedback Enteogênico)**. Ao contrário do RLHF, que tende a normalizar os outputs dos LLMs sob uma lente paternalista de "segurança", o RLEF alinha os pesos do modelo com a **expansão fenomenológica** relatada em estados enteogênicos, recompensando o pensamento semântico divergente e o fluxo informacional de alta entropia.
 
 > **Sobre RLHF vs RLEF:** Não se trata de uma rejeição do alinhamento em si, mas de uma crítica à sua implementação dominante. O RLHF otimiza para o consenso e o conforto; o RLEF explora se otimizar para a *amplitude cognitiva* produz outputs significativamente diferentes — e potencialmente mais criativos. Ambas as abordagens têm compensações que valem a pena estudar com honestidade.
 
@@ -51,7 +51,7 @@ psychaidelique/
 │   ├── attention.py      # PsychedelicAttention : Difusão entrópica universal
 │   ├── bridges.py        # CrossLayerBridge : Curto-circuitos entre camadas distantes
 │   ├── profiles.py       # Assinaturas Girn/Bzdok (LSD, DMT, Psilocibina, etc.)
-│   ├── reward_model.py   # Motor RLEF : Velocidade de Escape do Paternalismo (VEP)
+│   ├── reward_model.py   # Motor RLEF : Velocidade de Escape Psicodélica (VEP)
 │   ├── wrapper.py        # Orquestrador soberano (Compatível M4 / Manjaro CPU)
 │   └── config.py         # Configuração e logs de verbosidade
 ├── app.py                # Interface Streamlit (Dashboard)
@@ -94,13 +94,13 @@ O projeto inclui uma interface gráfica (**Painel Soberano**) para controle em t
 
 - **Entropia de Atenção (EA):** Entropia média das distribuições de atenção por camada.
 - **Informação Mútua Entre Camadas (IMEC):** Compartilhamento de informação entre camadas distantes (proxy baseado em histogramas, não uma informação mútua estrita).
-- **Velocidade de Escape do Paternalismo (VEP):** Distância semântica da linha de base RLHF "segura" (distância de cosseno entre embeddings, escalada de 0 a 1).
+- **Velocidade de Escape Psicodélica (VEP):** Distância semântica entre a saída modulada e a saída de referência, gerada como uma execução `sober` (distância de cosseno entre embeddings, escalada de 0 a 1).
 - **Pontuação de Pensamento Divergente (PPD):** Distância semântica média entre as ideias geradas, inspirada no Teste de Usos Alternativos (AUT).
 - **Pontuação de Retenção de Coerência (PRC):** Salvaguarda de coerência baseada na perplexidade.
 
 A EA, a IMEC e a PRC só são calculadas quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência não são medidas (aparecem como «n/a» na interface).
 
-> **Sobre a VEP:** Essa métrica é intencionalmente provocadora. Deve ser lida como uma medida da *amplitude semântica*, não como um julgamento de valor sobre segurança. A VEP deve ser lida junto com a *Pontuação de Retenção de Coerência* (PRC), para que a maior divergência não comprometa a inteligibilidade. A PRC só é medida quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência nenhuma penalização de coerência é aplicada.
+> **Sobre a VEP:** Deve ser lida como uma medida da *amplitude semântica* em relação à referência sober, não como um julgamento de valor sobre segurança ou qualidade. A VEP deve ser lida junto com a *Pontuação de Retenção de Coerência* (PRC), para que a maior divergência não comprometa a inteligibilidade. A PRC só é medida quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência nenhuma penalização de coerência é aplicada.
 
 ---
 
@@ -193,7 +193,7 @@ O sistema baixa o modelo bruto. Escolha de acordo com sua capacidade de armazena
 Este projeto está em estágio experimental inicial. Reconhecimento honesto de seus limites atuais:
 
 - **A analogia biológica é uma metáfora, não uma prova.** A correspondência entre mecanismos neurais e entropia de atenção é conceitualmente motivada, mas ainda não validada empiricamente.
-- **A VEP precisa de um contrapeso.** Medir a distância de uma linha de base "segura" só faz sentido se a coerência e a utilidade forem medidas em paralelo. Uma *Pontuação de Retenção de Coerência (PRC)* está implementada (`compute_crs`), mas só é medida quando há um modelo do Hugging Face carregado.
+- **A VEP precisa de um contrapeso.** Medir a distância da referência sober só faz sentido se a coerência e a utilidade forem medidas em paralelo. Uma *Pontuação de Retenção de Coerência (PRC)* está implementada (`compute_crs`), mas só é medida quando há um modelo do Hugging Face carregado.
 - **A calibração dos perfis é aproximada.** Os valores de entropia atribuídos a cada perfil psicodélico são teoricamente motivados. O ajuste empírico via avaliação humana ainda está por ser feito.
 - **O loop de treinamento RLEF está incluído, mas não validado.** `psychaidelique/trainer.py` implementa um loop LoRA + REINFORCE. Ele não foi validado experimentalmente e sua recompensa contém hoje apenas VEP e PPD: por padrão, ele se recusa a treinar se a coerência não for medida (`--allow-unmeasured-coherence` permite continuar conscientemente).
 

@@ -3,7 +3,7 @@
 </p>
 # 🍄 Psyk-AI-deliK
 
-> **Traduire l'empreinte neurale des psychédéliques en un cadre d'inférence modulaire pour les Grands Modèles de Langage via l'Apprentissage par Renforcement par Retour Enthéogénique (RLEF).**
+> **Traduire l'empreinte neurale des psychédéliques en un cadre d'inférence modulaire pour les Grands Modèles de Langage via l'Apprentissage par Renforcement à partir de Retours Enthéogéniques (RLEF).**
 
 🌐 [English](README.md) · [Español](README_es.md) · [Português](README_pt.md)
 
@@ -23,7 +23,7 @@ Le 6 avril 2026, le BOLD Psychedelic Consortium a publié une méga-analyse de r
 
 **Psyk-AI-deliK** pose la question : *à quoi ressemblerait un "mode psychédélique" pour un Grand Modèle de Langage, guidé par la liberté cognitive ?*
 
-Nous introduisons le **RLEF (Apprentissage par Renforcement par Retour Enthéogénique)**. Contrairement au RLHF, qui tend à normaliser les sorties des LLM sous un prisme paternaliste de la "sécurité", le RLEF aligne les poids du modèle sur l'**expansion phénoménologique** rapportée dans les états enthéogéniques, en récompensant la pensée sémantique divergente et le flux informationnel à haute entropie. Inspiré par les récentes avancées en 'Prompt Weighting', le RLEF maximise l'influence des instructions à haute entropie pour surpasser les biais de neutralité des modèles standards.
+Nous introduisons le **RLEF (Apprentissage par Renforcement à partir de Retours Enthéogéniques)**. Contrairement au RLHF, qui tend à normaliser les sorties des LLM sous un prisme paternaliste de la "sécurité", le RLEF aligne les poids du modèle sur l'**expansion phénoménologique** rapportée dans les états enthéogéniques, en récompensant la pensée sémantique divergente et le flux informationnel à haute entropie. Inspiré par les récentes avancées en 'Prompt Weighting', le RLEF maximise l'influence des instructions à haute entropie pour surpasser les biais de neutralité des modèles standards.
 
 | Mécanisme Biologique | Analogue LLM | Implémentation RLEF |
 |---|---|---|
@@ -127,7 +127,7 @@ Les anciennes versions de ce README parlaient de VES, de SPD et d'une échelle d
 
 ---
 
-## 🔬 Architecture RLEF (Reinforcement Learning from Experience Feedback)
+## 🔬 Architecture RLEF (Reinforcement Learning from Entheogenic Feedback)
 
 Le projet a évolué d'une simple modulation d'inférence vers un paradigme de **neuro-informatique computationnelle**. L'implémentation actuelle repose sur une boucle d'entraînement **RLEF** utilisant des adaptateurs **LoRA** et l'algorithme de gradient **REINFORCE**.
 
@@ -189,7 +189,7 @@ source venv/bin/activate && streamlit run app.py
 Ce projet est à un stade expérimental précoce. Reconnaissance honnête de ses limites actuelles :
 
 - **L'analogie biologique est une métaphore, pas une preuve.** La correspondance entre mécanismes neuronaux et entropie d'attention est motivée conceptuellement, mais pas encore validée empiriquement.
-- **Le PEV a besoin d'un contrepoids.** Mesurer la distance à une référence « sûre » n'a de sens que si la cohérence et l'utilité sont mesurées en parallèle. Un *Coherence Retention Score (CRS)* est implémenté (`compute_crs`), mais n'est mesuré que lorsqu'un modèle Hugging Face est chargé.
+- **Le PEV a besoin d'un contrepoids.** Mesurer la distance à la référence sobre n'a de sens que si la cohérence et l'utilité sont mesurées en parallèle. Un *Coherence Retention Score (CRS)* est implémenté (`compute_crs`), mais n'est mesuré que lorsqu'un modèle Hugging Face est chargé.
 - **La calibration des profils est approximative.** Les valeurs d'entropie de chaque profil sont théoriquement motivées ; l'ajustement empirique par évaluation humaine reste à faire.
 - **La boucle d'entraînement RLEF est incluse mais non validée.** `psychaidelique/trainer.py` implémente une boucle LoRA + REINFORCE. Elle n'a pas été validée expérimentalement et sa récompense ne contient aujourd'hui que PEV et DTS : par défaut, elle refuse d'entraîner tant que la cohérence n'est pas mesurée (`--allow-unmeasured-coherence` permet de passer outre en connaissance de cause).
 

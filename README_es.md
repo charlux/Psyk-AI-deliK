@@ -3,7 +3,7 @@
 </p>
 # 🍄 Psyk-AI-deliK
 
-> **Traducir la huella neural de los psicodélicos en un marco de inferencia modular para Grandes Modelos de Lenguaje mediante Aprendizaje por Refuerzo con Retroalimentación Entéogena (RLEF).**
+> **Traducir la huella neural de los psicodélicos en un marco de inferencia modular para Grandes Modelos de Lenguaje mediante Aprendizaje por Refuerzo a partir de Retroalimentación Entéogena (RLEF).**
 
 🌐 [English](README.md) · [Français](README_fr.md) · [Português](README_pt.md)
 
@@ -22,7 +22,7 @@ El 6 de abril de 2026, el BOLD Psychedelic Consortium publicó un mega-análisis
 
 **Psyk-AI-deliK** plantea la pregunta: *¿cómo sería un "modo psicodélico" para un Gran Modelo de Lenguaje, guiado por la libertad cognitiva?*
 
-Presentamos el **RLEF (Aprendizaje por Refuerzo con Retroalimentación Entéogena)**. A diferencia del RLHF, que tiende a normalizar los outputs de los LLM bajo una lente paternalista de "seguridad", el RLEF alinea los pesos del modelo con la **expansión fenomenológica** reportada en estados enteogénicos, recompensando el pensamiento semántico divergente y el flujo informacional de alta entropía.
+Presentamos el **RLEF (Aprendizaje por Refuerzo a partir de Retroalimentación Entéogena)**. A diferencia del RLHF, que tiende a normalizar los outputs de los LLM bajo una lente paternalista de "seguridad", el RLEF alinea los pesos del modelo con la **expansión fenomenológica** reportada en estados enteogénicos, recompensando el pensamiento semántico divergente y el flujo informacional de alta entropía.
 
 > **Sobre RLHF vs RLEF:** No se trata de un rechazo del alineamiento como tal, sino de una crítica a su implementación dominante. El RLHF optimiza para el consenso y la comodidad; el RLEF explora si optimizar para la *amplitud cognitiva* produce outputs significativamente diferentes — y potencialmente más creativos. Ambos enfoques tienen compromisos que vale la pena estudiar con honestidad.
 
@@ -51,7 +51,7 @@ psychaidelique/
 │   ├── attention.py      # PsychedelicAttention : Difusión entrópica universal
 │   ├── bridges.py        # CrossLayerBridge : Cortocircuitos entre capas distantes
 │   ├── profiles.py       # Firmas Girn/Bzdok (LSD, DMT, Psilocibina, etc.)
-│   ├── reward_model.py   # Motor RLEF : Velocidad de Escape del Paternalismo (VEP)
+│   ├── reward_model.py   # Motor RLEF : Velocidad de Escape Psicodélica (VEP)
 │   ├── wrapper.py        # Orquestador soberano (Compatible M4 / Manjaro CPU)
 │   └── config.py         # Configuración y logs de verbosidad
 ├── app.py                # Interfaz Streamlit (Dashboard)
@@ -94,13 +94,13 @@ El proyecto incluye una interfaz gráfica (**Panel Soberano**) para el control e
 
 - **Entropía de Atención (EA):** Entropía media de las distribuciones de atención por capa.
 - **Información Mutua Entre Capas (IMEC):** Compartición de información entre capas distantes (proxy basado en histogramas, no una información mutua estricta).
-- **Velocidad de Escape del Paternalismo (VEP):** Distancia semántica desde la línea base RLHF "segura" (distancia coseno entre embeddings, escalada de 0 a 1).
+- **Velocidad de Escape Psicodélica (VEP):** Distancia semántica entre la salida modulada y la salida de referencia, generada como una ejecución `sober` (distancia coseno entre embeddings, escalada de 0 a 1).
 - **Puntuación de Pensamiento Divergente (PPD):** Distancia semántica media entre las ideas generadas, inspirada en el Test de Usos Alternativos (AUT).
 - **Puntuación de Retención de Coherencia (PRC):** Salvaguarda de coherencia basada en la perplejidad.
 
 La EA, la IMEC y la PRC solo se calculan cuando hay un modelo de Hugging Face cargado; en modo Ollama o solo inferencia no se miden (se muestran como «n/a» en la interfaz).
 
-> **Sobre la VEP:** Esta métrica es intencionalmente provocadora. Debe leerse como una medida de la *amplitud semántica*, no como un juicio de valor sobre la seguridad. La VEP debe leerse junto con la *Puntuación de Retención de Coherencia* (PRC), para que la mayor divergencia no comprometa la inteligibilidad. La PRC solo se mide cuando hay un modelo de Hugging Face cargado; en modo Ollama o solo inferencia no se aplica ninguna penalización de coherencia.
+> **Sobre la VEP:** Debe leerse como una medida de la *amplitud semántica* respecto a la referencia sober, no como un juicio de valor sobre la seguridad ni la calidad. La VEP debe leerse junto con la *Puntuación de Retención de Coherencia* (PRC), para que la mayor divergencia no comprometa la inteligibilidad. La PRC solo se mide cuando hay un modelo de Hugging Face cargado; en modo Ollama o solo inferencia no se aplica ninguna penalización de coherencia.
 
 ---
 
@@ -193,7 +193,7 @@ El sistema descarga el modelo en bruto. Elige según tu capacidad de almacenamie
 Este proyecto se encuentra en una etapa experimental temprana. Reconocimiento honesto de sus límites actuales:
 
 - **La analogía biológica es una metáfora, no una prueba.** La correspondencia entre mecanismos neurales y entropía de atención está conceptualmente motivada, pero aún no validada empíricamente.
-- **La VEP necesita un contrapeso.** Medir la distancia desde una línea base "segura" solo tiene sentido si la coherencia y la utilidad se miden en paralelo. Una *Puntuación de Retención de Coherencia (PRC)* está implementada (`compute_crs`), pero solo se mide cuando hay un modelo de Hugging Face cargado.
+- **La VEP necesita un contrapeso.** Medir la distancia desde la referencia sober solo tiene sentido si la coherencia y la utilidad se miden en paralelo. Una *Puntuación de Retención de Coherencia (PRC)* está implementada (`compute_crs`), pero solo se mide cuando hay un modelo de Hugging Face cargado.
 - **La calibración de perfiles es aproximada.** Los valores de entropía asignados a cada perfil psicodélico están motivados teóricamente. Queda pendiente un ajuste empírico mediante evaluación humana.
 - **El bucle de entrenamiento RLEF está incluido pero no validado.** `psychaidelique/trainer.py` implementa un bucle LoRA + REINFORCE. No ha sido validado experimentalmente y su recompensa contiene hoy solo VEP y PPD: por defecto se niega a entrenar si la coherencia no se mide (`--allow-unmeasured-coherence` permite continuar a sabiendas).
 

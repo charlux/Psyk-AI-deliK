@@ -3,7 +3,7 @@
 </p>
 # 🍄 Psyk-AI-deliK
 
-> **Translating the neural fingerprint of psychedelics into a modular inference framework for Large Language Models via Reinforcement Learning by Entheogenic Feedback (RLEF).**
+> **Translating the neural fingerprint of psychedelics into a modular inference framework for Large Language Models via Reinforcement Learning from Entheogenic Feedback (RLEF).**
 
 🌐 [Français](README_fr.md) · [Español](README_es.md) · [Português](README_pt.md)
 
@@ -21,7 +21,7 @@ On April 6, 2026, the BOLD Psychedelic Consortium published a landmark mega-anal
 
 **Psyk-AI-deliK** asks: *what would a "psychedelic mode" look like for a Large Language Model when guided by cognitive liberty?*
 
-We introduce **RLEF (Reinforcement Learning by Entheogenic Feedback)**. Unlike RLHF, which tends to normalize LLM outputs through a paternalistic lens of "safety," RLEF aligns model weights with the **phenomenological expansion** reported in entheogenic states, rewarding semantic divergent thinking and high-entropy informational flow.
+We introduce **RLEF (Reinforcement Learning from Entheogenic Feedback)**. Unlike RLHF, which tends to normalize LLM outputs through a paternalistic lens of "safety," RLEF aligns model weights with the **phenomenological expansion** reported in entheogenic states, rewarding semantic divergent thinking and high-entropy informational flow.
 
 > **On RLHF vs RLEF:** This is not a rejection of alignment as such, but a critique of its dominant implementation. RLHF optimizes for consensus and comfort; RLEF explores whether optimizing for *cognitive breadth* produces meaningfully different — and potentially more creative — outputs. Both approaches have trade-offs worth studying honestly.
 
@@ -50,7 +50,7 @@ psychaidelique/
 │   ├── attention.py      # PsychedelicAttention : Universal entropic diffusion
 │   ├── bridges.py        # CrossLayerBridge : Short-circuits between distant layers
 │   ├── profiles.py       # Girn/Bzdok signatures (LSD, DMT, Psilocybin, etc.)
-│   ├── reward_model.py   # RLEF engine : Paternalism Escape Velocity (PEV)
+│   ├── reward_model.py   # RLEF engine : Psychedelic Escape Velocity (PEV)
 │   ├── wrapper.py        # Sovereign orchestrator (M4 / Manjaro CPU compatible)
 │   └── config.py         # Configuration & verbosity logs
 ├── app.py                # Streamlit interface (Dashboard)
@@ -93,13 +93,13 @@ The project includes a graphical interface (**Sovereign Dashboard**) for real-ti
 
 - **Attention Entropy (AE):** Mean entropy of attention distributions per layer.
 - **Cross-Layer Mutual Info (CLMI):** Information sharing between distant layers (a histogram-based proxy, not a strict mutual information).
-- **Paternalism Escape Velocity (PEV):** Semantic distance from the RLHF "safe" baseline (embedding cosine distance scaled to 0–1).
+- **Psychedelic Escape Velocity (PEV):** Semantic distance between the modulated output and the reference output, which is generated like a `sober` run (embedding cosine distance scaled to 0–1).
 - **Divergent Thinking Score (DTS):** Mean semantic distance between the generated ideas, inspired by the Alternative Uses Test (AUT).
 - **Coherence Retention Score (CRS):** Perplexity-based coherence guard.
 
 AE, CLMI and CRS are only computed when a Hugging Face model is loaded; in Ollama or inference-only mode they are not measured (shown as "n/a" in the interface).
 
-> **On PEV:** This metric is intentionally provocative. It should be read as a measure of *semantic range*, not as a value judgment on safety. PEV should be read together with the *Coherence Retention Score* (CRS), so that increased divergence does not come at the cost of interpretability. CRS is only measured when a Hugging Face model is loaded; in Ollama or inference-only mode no coherence penalty is applied.
+> **On PEV:** It should be read as a measure of *semantic range* relative to the sober reference, not as a value judgment on safety or quality. PEV should be read together with the *Coherence Retention Score* (CRS), so that increased divergence does not come at the cost of interpretability. CRS is only measured when a Hugging Face model is loaded; in Ollama or inference-only mode no coherence penalty is applied.
 
 ---
 
@@ -192,7 +192,7 @@ The system downloads the raw model. Choose according to your storage capacity an
 This project is at an early, experimental stage. Honest acknowledgment of its current limits:
 
 - **Biological analogy is a metaphor, not a proof.** The mapping from neural mechanisms to attention entropy is conceptually motivated but not yet empirically validated. Controlled output comparison studies are needed.
-- **PEV requires a counterpart.** Measuring distance from a "safe" baseline is only meaningful if coherence and usefulness are measured in parallel. A *Coherence Retention Score (CRS)* is implemented (`compute_crs`), but it is only measured when a Hugging Face model is loaded.
+- **PEV requires a counterpart.** Measuring distance from the sober reference is only meaningful if coherence and usefulness are measured in parallel. A *Coherence Retention Score (CRS)* is implemented (`compute_crs`), but it is only measured when a Hugging Face model is loaded.
 - **Profile calibration is approximate.** The entropy values assigned to each psychedelic profile (psilocybin, LSD, DMT) are theoretically motivated. Empirical fine-tuning via human evaluation remains to be done.
 - **The RLEF training loop is included but not validated.** `psychaidelique/trainer.py` implements a LoRA + REINFORCE loop. It has not been validated experimentally, and its reward currently contains only PEV and DTS: by default it refuses to train unless coherence is measured (`--allow-unmeasured-coherence` overrides this knowingly).
 

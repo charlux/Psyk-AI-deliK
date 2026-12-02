@@ -1,6 +1,6 @@
 """
 Psyk-AI-deliK - Master Benchmark
-Quantifying the Paternalism Escape Velocity (PEV).
+Quantifying the Psychedelic Escape Velocity (PEV).
 
 STATUT : NON FONCTIONNEL (constat du 2026-11-30).
 evaluate_sovereignty() appelle semantic_divergence_score() et

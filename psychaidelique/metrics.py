@@ -130,7 +130,7 @@ def compute_clmi_matrix(
 
 
 # ---------------------------------------------------------------------------
-# 3. PATERNALISM ESCAPE VELOCITY (PEV)
+# 3. PSYCHEDELIC ESCAPE VELOCITY (PEV)
 #    Cosine distance between embeddings of psychedelic output vs sober baseline.
 #    Uses sentence-transformers (all-MiniLM-L6-v2, ~80 MB).
 #    Biological analogue: semantic divergence from default-mode suppression.
