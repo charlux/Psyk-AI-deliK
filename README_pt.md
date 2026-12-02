@@ -39,7 +39,7 @@ Este repositório é um protótipo de pesquisa exploratório. Ele não publica n
 - **A tabela acima é um conjunto de hipóteses de trabalho**, não correspondências validadas entre mecanismos cerebrais e comportamento do modelo.
 - **Os valores dos perfis e os pesos da recompensa são valores de demonstração definidos à mão.** Não são calibrados com doses, farmacocinética ou intensidade subjetiva. O controle de dose escala linearmente a entropia de um perfil.
 - **No código atual, o perfil define sobretudo a temperatura de amostragem** (temperatura base × (1 + ganho × (entropia − 1)); a temperatura base padrão é 1.0 e o ganho padrão 0.5, então `sober` fica exatamente em 1.0; valor de demonstração, não calibrado). As demais configurações de amostragem (`top_p`, `top_k`, penalização de repetição) estão em `config.py`: neutras por padrão e idênticas para todos os perfis, `sober` incluído. `PsychedelicAttention`, `CrossLayerBridge` e `REBUSPriorRelaxer` são protótipos ainda não ligados à geração de texto.
-- **A VEP e a PPD são proxies semânticos** (distâncias entre embeddings, escaladas entre 0 e 1). Medem uma diferença ou uma dispersão, não a qualidade nem um estado do tipo psicodélico.
+- **A PEV e a DTS são proxies semânticos** (distâncias entre embeddings, escaladas entre 0 e 1). Medem uma diferença ou uma dispersão, não a qualidade nem um estado do tipo psicodélico.
 
 ---
 
@@ -51,7 +51,7 @@ psychaidelique/
 │   ├── attention.py      # PsychedelicAttention : Difusão entrópica universal
 │   ├── bridges.py        # CrossLayerBridge : Curto-circuitos entre camadas distantes
 │   ├── profiles.py       # Assinaturas Girn/Bzdok (LSD, DMT, Psilocibina, etc.)
-│   ├── reward_model.py   # Motor RLEF : Velocidade de Escape Psicodélica (VEP)
+│   ├── reward_model.py   # Motor RLEF : Velocidade de Escape Psicodélica (PEV)
 │   ├── wrapper.py        # Orquestrador soberano (Compatível M4 / Manjaro CPU)
 │   └── config.py         # Configuração e logs de verbosidade
 ├── app.py                # Interface Streamlit (Dashboard)
@@ -74,7 +74,7 @@ psychaidelique/
 | `dmt` | 4.0 | Global | Colapso preditivo completo |
 | `ayahuasca` | 2.5 | Idiossincrática | Reconfiguração de alta variância |
 
-Os nomes não diferenciam maiúsculas de minúsculas; um nome desconhecido levanta um `ValueError` (não há mais substituição silenciosa por outro perfil). O perfil `sober` é o padrão de referência (fator de entropia 1.0, temperatura de amostragem 1.0). O fluxo de referência da VEP é gerado exatamente como uma execução `sober`, e uma dose de 0.0 dá a mesma temperatura. Temperatura de amostragem na dose 1.0 com as configurações padrão: `sober` 1.0, `mescaline` 1.4, `psilocybin` 1.5, `lsd` 1.6, `ayahuasca` 1.75, `dmt` 2.5.
+Os nomes não diferenciam maiúsculas de minúsculas; um nome desconhecido levanta um `ValueError` (não há mais substituição silenciosa por outro perfil). O perfil `sober` é o padrão de referência (fator de entropia 1.0, temperatura de amostragem 1.0). O fluxo de referência da PEV é gerado exatamente como uma execução `sober`, e uma dose de 0.0 dá a mesma temperatura. Temperatura de amostragem na dose 1.0 com as configurações padrão: `sober` 1.0, `mescaline` 1.4, `psilocybin` 1.5, `lsd` 1.6, `ayahuasca` 1.75, `dmt` 2.5.
 
 ---
 
@@ -84,7 +84,7 @@ O projeto inclui uma interface gráfica (**Painel Soberano**) para controle em t
 
 - **Ajuste de Dose (0.0 a 1.0):** Escala linearmente a entropia do perfil selecionado (sem calibração farmacológica).
 - **Perfis:** Seleção entre sober (controle), psilocibina, LSD, mescalina, DMT e ayahuasca (valores de demonstração, não calibrados).
-- **Fluxo Duplo:** Visualização simultânea da "Visão" (alta entropia) e da "Síntese" (integração neutra pós-experiência). No código atual, o fluxo «Síntese» é uma geração de referência na temperatura 1.0, sem perfil (a base da VEP); ainda não é uma integração da «Visão».
+- **Fluxo Duplo:** Visualização simultânea da "Visão" (alta entropia) e da "Síntese" (integração neutra pós-experiência). No código atual, o fluxo «Síntese» é uma geração de referência na temperatura 1.0, sem perfil (a base da PEV); ainda não é uma integração da «Visão».
 
 > **Sobre o Fluxo Duplo:** A separação entre a *Visão* (o estado exploratório) e a *Síntese* (o output integrado) é provavelmente o aspecto mais original e operacional do projeto. Reconhece que a geração de alta entropia não é um fim em si mesma — o valor reside no que pode ser destilado dela. No Brasil, onde a ayahuasca é legal e objeto de pesquisa científica séria desde 1987, essa distinção entre experiência e integração ressoa com uma tradição já estabelecida.
 
@@ -92,15 +92,15 @@ O projeto inclui uma interface gráfica (**Painel Soberano**) para controle em t
 
 ## 📊 Métricas de Avaliação
 
-- **Entropia de Atenção (EA):** Entropia média das distribuições de atenção por camada.
-- **Informação Mútua Entre Camadas (IMEC):** Compartilhamento de informação entre camadas distantes (proxy baseado em histogramas, não uma informação mútua estrita).
-- **Velocidade de Escape Psicodélica (VEP):** Distância semântica entre a saída modulada e a saída de referência, gerada como uma execução `sober` (distância de cosseno entre embeddings, escalada de 0 a 1).
-- **Pontuação de Pensamento Divergente (PPD):** Distância semântica média entre as ideias geradas, inspirada no Teste de Usos Alternativos (AUT).
-- **Pontuação de Retenção de Coerência (PRC):** Salvaguarda de coerência baseada na perplexidade.
+- **Entropia de Atenção (AE):** Entropia média das distribuições de atenção por camada.
+- **Informação Mútua Entre Camadas (CLMI):** Compartilhamento de informação entre camadas distantes (proxy baseado em histogramas, não uma informação mútua estrita).
+- **Velocidade de Escape Psicodélica (PEV):** Distância semântica entre a saída modulada e a saída de referência, gerada como uma execução `sober` (distância de cosseno entre embeddings, escalada de 0 a 1).
+- **Pontuação de Pensamento Divergente (DTS):** Distância semântica média entre as ideias geradas, inspirada no Teste de Usos Alternativos (AUT).
+- **Pontuação de Retenção de Coerência (CRS):** Salvaguarda de coerência baseada na perplexidade.
 
-A EA, a IMEC e a PRC só são calculadas quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência não são medidas (aparecem como «n/a» na interface).
+A AE, a CLMI e a CRS só são calculadas quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência não são medidas (aparecem como «n/a» na interface).
 
-> **Sobre a VEP:** Deve ser lida como uma medida da *amplitude semântica* em relação à referência sober, não como um julgamento de valor sobre segurança ou qualidade. A VEP deve ser lida junto com a *Pontuação de Retenção de Coerência* (PRC), para que a maior divergência não comprometa a inteligibilidade. A PRC só é medida quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência nenhuma penalização de coerência é aplicada.
+> **Sobre a PEV:** Deve ser lida como uma medida da *amplitude semântica* em relação à referência sober, não como um julgamento de valor sobre segurança ou qualidade. A PEV deve ser lida junto com a *Pontuação de Retenção de Coerência* (CRS), para que a maior divergência não comprometa a inteligibilidade. A CRS só é medida quando há um modelo do Hugging Face carregado; no modo Ollama ou somente inferência nenhuma penalização de coerência é aplicada.
 
 ---
 
@@ -193,9 +193,9 @@ O sistema baixa o modelo bruto. Escolha de acordo com sua capacidade de armazena
 Este projeto está em estágio experimental inicial. Reconhecimento honesto de seus limites atuais:
 
 - **A analogia biológica é uma metáfora, não uma prova.** A correspondência entre mecanismos neurais e entropia de atenção é conceitualmente motivada, mas ainda não validada empiricamente.
-- **A VEP precisa de um contrapeso.** Medir a distância da referência sober só faz sentido se a coerência e a utilidade forem medidas em paralelo. Uma *Pontuação de Retenção de Coerência (PRC)* está implementada (`compute_crs`), mas só é medida quando há um modelo do Hugging Face carregado.
+- **A PEV precisa de um contrapeso.** Medir a distância da referência sober só faz sentido se a coerência e a utilidade forem medidas em paralelo. Uma *Pontuação de Retenção de Coerência (CRS)* está implementada (`compute_crs`), mas só é medida quando há um modelo do Hugging Face carregado.
 - **A calibração dos perfis é aproximada.** Os valores de entropia atribuídos a cada perfil psicodélico são teoricamente motivados. O ajuste empírico via avaliação humana ainda está por ser feito.
-- **O loop de treinamento RLEF está incluído, mas não validado.** `psychaidelique/trainer.py` implementa um loop LoRA + REINFORCE. Ele não foi validado experimentalmente e sua recompensa contém hoje apenas VEP e PPD: por padrão, ele se recusa a treinar se a coerência não for medida (`--allow-unmeasured-coherence` permite continuar conscientemente).
+- **O loop de treinamento RLEF está incluído, mas não validado.** `psychaidelique/trainer.py` implementa um loop LoRA + REINFORCE. Ele não foi validado experimentalmente e sua recompensa contém hoje apenas PEV e DTS: por padrão, ele se recusa a treinar se a coerência não for medida (`--allow-unmeasured-coherence` permite continuar conscientemente).
 
 ---
 
