@@ -38,7 +38,7 @@ Este repositorio es un prototipo de investigación exploratorio. No publica ning
 
 - **La tabla anterior es un conjunto de hipótesis de trabajo**, no correspondencias validadas entre mecanismos cerebrales y comportamiento del modelo.
 - **Los valores de los perfiles y los pesos de la recompensa son valores de demostración fijados a mano.** No están calibrados con dosis, farmacocinética ni intensidad subjetiva. El control de dosis escala linealmente la entropía de un perfil.
-- **En el código actual, el perfil fija sobre todo la temperatura de muestreo** (temperatura base × entropía del perfil; la temperatura base por defecto es 1.0). Los demás ajustes de muestreo (`top_p`, `top_k`, penalización de repetición) están en `config.py`: neutros por defecto e idénticos para todos los perfiles, `sober` incluido. `PsychedelicAttention`, `CrossLayerBridge` y `REBUSPriorRelaxer` son prototipos que todavía no están conectados a la generación de texto.
+- **En el código actual, el perfil fija sobre todo la temperatura de muestreo** (temperatura base × (1 + ganancia × (entropía − 1)); la temperatura base por defecto es 1.0 y la ganancia por defecto 0.5, así que `sober` se queda exactamente en 1.0; valor de demostración, no calibrado). Los demás ajustes de muestreo (`top_p`, `top_k`, penalización de repetición) están en `config.py`: neutros por defecto e idénticos para todos los perfiles, `sober` incluido. `PsychedelicAttention`, `CrossLayerBridge` y `REBUSPriorRelaxer` son prototipos que todavía no están conectados a la generación de texto.
 - **La VEP y la PPD son proxies semánticos** (distancias entre embeddings, escaladas entre 0 y 1). Miden una diferencia o una dispersión, no la calidad ni un estado de tipo psicodélico.
 
 ---
@@ -74,7 +74,7 @@ psychaidelique/
 | `dmt` | 4.0 | Global | Colapso predictivo completo |
 | `ayahuasca` | 2.5 | Idiosincrática | Reconfiguración de alta varianza |
 
-Los nombres no distinguen mayúsculas de minúsculas; un nombre desconocido lanza un `ValueError` (ya no hay sustitución silenciosa por otro perfil). El perfil `sober` es el patrón de referencia (factor de entropía 1.0, temperatura de muestreo 1.0). El flujo de referencia de la VEP se genera exactamente como una ejecución `sober`, y una dosis de 0.0 da la misma temperatura.
+Los nombres no distinguen mayúsculas de minúsculas; un nombre desconocido lanza un `ValueError` (ya no hay sustitución silenciosa por otro perfil). El perfil `sober` es el patrón de referencia (factor de entropía 1.0, temperatura de muestreo 1.0). El flujo de referencia de la VEP se genera exactamente como una ejecución `sober`, y una dosis de 0.0 da la misma temperatura. Temperatura de muestreo a dosis 1.0 con los ajustes por defecto: `sober` 1.0, `mescaline` 1.4, `psilocybin` 1.5, `lsd` 1.6, `ayahuasca` 1.75, `dmt` 2.5.
 
 ---
 

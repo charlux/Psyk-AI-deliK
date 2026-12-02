@@ -136,11 +136,56 @@ class TestSoberIsTheStandard(unittest.TestCase):
         w.generate_baseline("question")
         self.assertEqual(w._ollama.temperatures, [1.0])
 
-    def test_profile_temperature_is_base_times_entropy(self):
+    def test_profile_temperature_uses_the_gain(self):
+        # T = base x (1 + gain x (entropie - 1)) : LSD, entropie 2.2, gain 0.5 -> 1.6
         w = _make_wrapper()
         w.set_consciousness("lsd", 1.0)
         w.generate("question")
-        self.assertAlmostEqual(w._ollama.temperatures[0], 2.2)
+        self.assertAlmostEqual(w._ollama.temperatures[0], 1.6)
+
+    def test_default_gain_and_expected_temperatures_at_full_dose(self):
+        from psychaidelique.config import CONFIG
+        self.assertEqual(CONFIG["temperature_gain"], 0.5)
+        expected = {"sober": 1.0, "mescaline": 1.4, "psilocybin": 1.5,
+                    "lsd": 1.6, "ayahuasca": 1.75, "dmt": 2.5}
+        w = _make_wrapper()
+        for substance, temp in expected.items():
+            w.set_consciousness(substance, 1.0)
+            w.generate("question")
+            self.assertAlmostEqual(w._ollama.temperatures[-1], temp, msg=substance)
+
+    def test_sober_stays_at_base_whatever_the_gain(self):
+        for gain in (0.0, 0.5, 1.0, 3.0):
+            w = _make_wrapper()
+            w.config["temperature_gain"] = gain
+            w.set_consciousness("sober", 1.0)
+            w.generate("question")
+            w.generate_baseline("question")
+            self.assertEqual(w._ollama.temperatures, [1.0, 1.0], gain)
+
+    def test_gain_one_gives_temperature_equal_to_entropy(self):
+        w = _make_wrapper()
+        w.config["temperature_gain"] = 1.0
+        w.set_consciousness("dmt", 1.0)
+        w.generate("question")
+        self.assertAlmostEqual(w._ollama.temperatures[0], 4.0)
+
+    def test_temperature_grows_with_dose_and_keeps_profile_order(self):
+        w = _make_wrapper()
+        temps = []
+        for dose in (0.0, 0.25, 0.5, 0.75, 1.0):
+            w.set_consciousness("lsd", dose)
+            w.generate("question")
+            temps.append(w._ollama.temperatures[-1])
+        self.assertEqual(temps, sorted(temps))
+        self.assertEqual(temps[0], 1.0)
+        order = ["sober", "mescaline", "psilocybin", "lsd", "ayahuasca", "dmt"]
+        full = []
+        for substance in order:
+            w.set_consciousness(substance, 1.0)
+            w.generate("question")
+            full.append(w._ollama.temperatures[-1])
+        self.assertEqual(full, sorted(full))
 
     def test_dose_zero_gives_the_reference_temperature(self):
         w = _make_wrapper()

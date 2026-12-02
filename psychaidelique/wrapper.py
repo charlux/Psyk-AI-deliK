@@ -99,10 +99,20 @@ class PsychedelicWrapper:
         return self.current_state
 
     # ------------------------------------------------------------------
+    def _temperature(self, entropy: float) -> float:
+        """Sampling temperature for a given entropy factor.
+
+        temperature_base × (1 + temperature_gain × (entropy − 1)): sober (entropy 1.0)
+        is exactly temperature_base, whatever the gain.
+        """
+        gain = self.config["temperature_gain"]
+        return self.config["temperature_base"] * (1.0 + gain * (entropy - 1.0))
+
+    # ------------------------------------------------------------------
     def generate(self, prompt: str) -> str:
         """Generate text. Returns plain string."""
         entropy = self.current_state["current_entropy"]
-        temp = self.config["temperature_base"] * entropy
+        temp = self._temperature(entropy)
 
         if self.backend == "ollama":
             response = self._ollama.generate(

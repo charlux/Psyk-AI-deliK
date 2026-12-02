@@ -37,7 +37,7 @@ Ce dépôt est un prototype de recherche exploratoire. Il ne publie aucun résul
 
 - **Le tableau ci-dessus est un ensemble d'hypothèses de travail**, pas des correspondances validées entre mécanismes cérébraux et comportement du modèle.
 - **Les valeurs des profils et les poids de récompense sont des valeurs de démonstration fixées à la main.** Elles ne sont calibrées ni sur des doses, ni sur une cinétique pharmacologique, ni sur une intensité subjective. Le curseur de dose met à l'échelle linéairement l'entropie d'un profil.
-- **Dans le code actuel, le profil fixe surtout la température d'échantillonnage** (température de base × entropie du profil ; la température de base par défaut est 1.0). Les autres réglages d'échantillonnage (`top_p`, `top_k`, pénalité de répétition) sont dans `config.py` : neutres par défaut et identiques pour tous les profils, `sober` compris. `PsychedelicAttention`, `CrossLayerBridge` et `REBUSPriorRelaxer` sont des prototypes non raccordés à la génération de texte.
+- **Dans le code actuel, le profil fixe surtout la température d'échantillonnage** (température de base × (1 + gain × (entropie − 1)) ; la température de base par défaut est 1.0 et le gain par défaut 0.5, donc `sober` reste exactement à 1.0 ; valeur de démonstration, non calibrée). Les autres réglages d'échantillonnage (`top_p`, `top_k`, pénalité de répétition) sont dans `config.py` : neutres par défaut et identiques pour tous les profils, `sober` compris. `PsychedelicAttention`, `CrossLayerBridge` et `REBUSPriorRelaxer` sont des prototypes non raccordés à la génération de texte.
 - **PEV et DTS sont des proxys sémantiques** (distances entre embeddings, ramenées entre 0 et 1). Ils mesurent un écart ou une dispersion, pas une qualité, ni un état de type psychédélique.
 - **L'échelle de Shulgin, VES et SPD**, mentionnés dans des versions antérieures de ce README, ne sont pas implémentés dans le moteur actuel (le code mesure PEV et DTS).
 
@@ -88,7 +88,7 @@ Psyk-AI-deliK propose les profils suivants (valeurs de démonstration, non calib
 | `dmt` | 4.0 | Global | Effondrement prédictif complet |
 | `ayahuasca` | 2.5 | Idiosyncratique | Reconfiguration à haute variance |
 
-Les noms ne sont pas sensibles à la casse ; un nom inconnu lève une `ValueError` (plus de repli silencieux sur un autre profil). Le profil `sober` est l'étalon (facteur d'entropie 1.0, température d'échantillonnage 1.0). Le flux de référence du PEV est généré exactement comme une exécution `sober`, et une dose de 0.0 donne la même température.
+Les noms ne sont pas sensibles à la casse ; un nom inconnu lève une `ValueError` (plus de repli silencieux sur un autre profil). Le profil `sober` est l'étalon (facteur d'entropie 1.0, température d'échantillonnage 1.0). Le flux de référence du PEV est généré exactement comme une exécution `sober`, et une dose de 0.0 donne la même température. Température d'échantillonnage à la dose 1.0 avec les réglages par défaut : `sober` 1.0, `mescaline` 1.4, `psilocybin` 1.5, `lsd` 1.6, `ayahuasca` 1.75, `dmt` 2.5.
 
 ---
 
