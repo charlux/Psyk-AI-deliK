@@ -199,6 +199,32 @@ Este proyecto se encuentra en una etapa experimental temprana. Reconocimiento ho
 
 ---
 
+## 📖 Glosario
+
+Las siglas son idénticas en todos los idiomas; solo se traducen las explicaciones. Los nombres de las métricas son los del código (`psychaidelique/metrics.py`).
+
+| Sigla | Desarrollo | En este proyecto | Nombres anteriores |
+|---|---|---|---|
+| **RLEF** | Reinforcement Learning from Entheogenic Feedback (aprendizaje por refuerzo a partir de retroalimentación entéogena) | Nombre del marco de recompensa. El bucle de entrenamiento (LoRA + REINFORCE) es exploratorio y no está validado. | — |
+| **RLHF** | Reinforcement Learning from Human Feedback (aprendizaje por refuerzo a partir de retroalimentación humana) | Método de alineación con el que se compara el RLEF. | — |
+| **PEV** | Psychedelic Escape Velocity (velocidad de escape psicodélica) | Distancia coseno entre los embeddings de la salida modulada y de la salida de referencia (una ejecución `sober`), escalada de 0 a 1. Una brecha semántica, no una puntuación de calidad ni de seguridad. | **VES** (nombre francés anterior), VEP (traducción ES/PT anterior) |
+| **AE** | Attention Entropy (entropía de atención) | Entropía media de las distribuciones de atención por capa. Solo se mide con un modelo de Hugging Face. | EA (ES/PT) |
+| **CLMI** | Cross-Layer Mutual Information (información mutua entre capas) | Proxy basado en histogramas de la información compartida entre capas distantes; no es una información mutua estricta. Solo con un modelo de Hugging Face. | IMEC (ES/PT) |
+| **DTS** | Divergent Thinking Score (puntuación de pensamiento divergente) | Distancia semántica media entre las ideas generadas, inspirada en el AUT. | **SPD** (nombre francés anterior), PPD (ES/PT) |
+| **CRS** | Coherence Retention Score (puntuación de retención de coherencia) | Salvaguarda de coherencia basada en la perplejidad. Solo con un modelo de Hugging Face. | PRC (ES/PT) |
+| **REBUS** | RElaxed Beliefs Under pSychedelics (creencias relajadas bajo psicodélicos) | Marco teórico (Carhart-Harris y Friston, 2019) que inspira parte del diseño. Una analogía, no un mecanismo demostrado. | — |
+| **DMN** | Default Mode Network (red neuronal por defecto) | Red cerebral citada en una analogía con la entropía de atención. El código no la mide. | — |
+| **AUT** | Alternative Uses Test (test de usos alternativos) | Test de pensamiento divergente que inspiró el DTS. El DTS no es un AUT psicométrico. | — |
+| **LoRA** | Low-Rank Adaptation (adaptación de bajo rango) | Método de adaptadores que usa el bucle de entrenamiento. | — |
+| **PEFT** | Parameter-Efficient Fine-Tuning (ajuste fino eficiente en parámetros) | Biblioteca de Hugging Face que proporciona LoRA. | — |
+| **KL** | Divergencia de Kullback–Leibler | Término de penalización (`kl_coeff`) que mantiene el modelo entrenado cerca de una referencia congelada. | — |
+| **HF** | Hugging Face | Motor Transformers; el único que expone atenciones y estados ocultos (necesarios para AE, CLMI, CRS). | — |
+| **MPS** | Metal Performance Shaders | Nombre del dispositivo GPU de Apple para PyTorch. No disponible en Linux ni en Windows. | — |
+
+> **VES y SPD** figuran en versiones anteriores del proyecto. En el wrapper anterior, «VES» (*Vitesse d'Évasion Sémantique*) designaba la puntuación devuelta por `evaluate_output`, es decir, toda la recompensa, mientras que la PEV es hoy solo uno de sus componentes. No son métricas distintas implementadas: usar PEV y DTS.
+
+---
+
 ## 📚 Fuentes & Referencias
 
 - **[Girn, M., Bzdok, D. et al. (2026)](https://www.nature.com/articles/s41591-026-04287-9)** – *Huella neural de los psicodélicos: un mega-análisis.* Nature Medicine.

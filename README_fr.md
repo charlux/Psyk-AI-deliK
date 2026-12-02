@@ -195,6 +195,32 @@ Ce projet est à un stade expérimental précoce. Reconnaissance honnête de ses
 
 ---
 
+## 📖 Glossaire
+
+Les sigles sont identiques dans toutes les langues ; seules les explications sont traduites. Les noms des mesures sont ceux du code (`psychaidelique/metrics.py`).
+
+| Sigle | Développement | Dans ce projet | Anciens noms |
+|---|---|---|---|
+| **RLEF** | Reinforcement Learning from Entheogenic Feedback (apprentissage par renforcement à partir de retours enthéogéniques) | Nom du cadre de récompense. La boucle d'entraînement (LoRA + REINFORCE) est exploratoire et non validée. | — |
+| **RLHF** | Reinforcement Learning from Human Feedback (apprentissage par renforcement à partir de retours humains) | Méthode d'alignement à laquelle le RLEF est comparé. | — |
+| **PEV** | Psychedelic Escape Velocity (vitesse d'évasion psychédélique) | Distance cosinus entre les embeddings de la sortie modulée et de la sortie de référence (un run `sober`), ramenée entre 0 et 1. Un écart sémantique, pas un score de qualité ni de sécurité. | **VES** (ancien nom français), VEP (ancienne traduction ES/PT) |
+| **AE** | Attention Entropy (entropie d'attention) | Entropie moyenne des distributions d'attention par couche. Mesurée uniquement avec un modèle Hugging Face. | EA (ES/PT) |
+| **CLMI** | Cross-Layer Mutual Information (information mutuelle inter-couches) | Proxy par histogrammes de l'information partagée entre couches éloignées, pas une information mutuelle stricte. Uniquement avec un modèle Hugging Face. | IMEC (ES/PT) |
+| **DTS** | Divergent Thinking Score (score de pensée divergente) | Distance sémantique moyenne entre les idées générées, inspirée de l'AUT. | **SPD** (ancien nom français), PPD (ES/PT) |
+| **CRS** | Coherence Retention Score (score de rétention de la cohérence) | Garde-fou de cohérence fondé sur la perplexité. Uniquement avec un modèle Hugging Face. | PRC (ES/PT) |
+| **REBUS** | RElaxed Beliefs Under pSychedelics (croyances relâchées sous psychédéliques) | Cadre théorique (Carhart-Harris & Friston, 2019) qui inspire une partie de la conception. Une analogie, pas un mécanisme démontré. | — |
+| **DMN** | Default Mode Network (réseau du mode par défaut) | Réseau cérébral cité dans une analogie avec l'entropie d'attention. Non mesuré par le code. | — |
+| **AUT** | Alternative Uses Test (test d'usages alternatifs) | Test de pensée divergente qui a inspiré le DTS. Le DTS n'est pas un AUT psychométrique. | — |
+| **LoRA** | Low-Rank Adaptation (adaptation de faible rang) | Méthode d'adaptateurs utilisée par la boucle d'entraînement. | — |
+| **PEFT** | Parameter-Efficient Fine-Tuning (ajustement fin économe en paramètres) | Bibliothèque Hugging Face qui fournit LoRA. | — |
+| **KL** | Divergence de Kullback–Leibler | Terme de pénalité (`kl_coeff`) qui garde le modèle entraîné proche d'une référence figée. | — |
+| **HF** | Hugging Face | Moteur Transformers ; le seul qui expose attentions et états cachés (nécessaires à AE, CLMI, CRS). | — |
+| **MPS** | Metal Performance Shaders | Nom du périphérique GPU Apple pour PyTorch. Indisponible sous Linux et Windows. | — |
+
+> **VES et SPD** figurent dans des versions antérieures du projet. Dans l'ancien wrapper, « VES » (*Vitesse d'Évasion Sémantique*) désignait le score renvoyé par `evaluate_output`, c'est-à-dire toute la récompense, alors que le PEV n'en est aujourd'hui qu'une composante. Ce ne sont pas des mesures distinctes implémentées : utiliser PEV et DTS.
+
+---
+
 ## 📚 Sources & Références
 
 ### 🧠 Neuro-imagerie & Phénoménologie
