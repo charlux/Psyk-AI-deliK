@@ -2,7 +2,7 @@ import json
 from psychaidelique.wrapper import PsychedelicWrapper
 
 # 1. Préparation du Bastion
-wrapper = PsychedelicWrapper(model_name_or_path="mistral", device_override="mps")
+wrapper = PsychedelicWrapper(model_name_or_path="mistral")
 
 # 2. Les Questions du Rapport (Sources 30, 32, 34)
 questions = [

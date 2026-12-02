@@ -41,10 +41,10 @@ prompt = st.text_area("Enter your prompt (Logos Deconstruction):",
                      placeholder="Exploration of non-human consciousness, reality fabric, etc.",
                      height=150)
 
-# Initialization of the wrapper (Optimized for M4 Apple Silicon)
+# Initialization of the wrapper (device auto-detected: mps, cuda or cpu)
 @st.cache_resource
 def load_wrapper(model_name):
-    return PsychedelicWrapper(model_name_or_path=model_name, device_override="mps")
+    return PsychedelicWrapper(model_name_or_path=model_name)
 
 wrapper = load_wrapper(selected_model)
 try:

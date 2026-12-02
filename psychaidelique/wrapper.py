@@ -19,6 +19,21 @@ from .reward_model import RLEFRewardModel
 from .config import CONFIG
 
 
+def resolve_device(requested: Optional[str] = None) -> str:
+    """Périphérique de calcul : celui demandé, sinon détection automatique.
+
+    `None` et `"auto"` déclenchent la détection (mps, puis cuda, puis cpu) ; toute
+    autre valeur (`"mps"`, `"cuda"`, `"cpu"`) est respectée telle quelle.
+    """
+    if requested and requested != "auto":
+        return requested
+    if torch.backends.mps.is_available():
+        return "mps"
+    if torch.cuda.is_available():
+        return "cuda"
+    return "cpu"
+
+
 class PsychedelicWrapper:
 
     def __init__(
@@ -27,15 +42,8 @@ class PsychedelicWrapper:
         backend: Literal["ollama", "huggingface"] = "ollama",
         device_override: Optional[str] = None,
     ):
-        # Device resolution
-        if device_override:
-            self.device = device_override
-        elif torch.backends.mps.is_available():
-            self.device = "mps"
-        elif torch.cuda.is_available():
-            self.device = "cuda"
-        else:
-            self.device = "cpu"
+        # Périphérique : paramètre, sinon config.py ("auto" par défaut), sinon détection
+        self.device = resolve_device(device_override or CONFIG.get("device", "auto"))
 
         self.model_name = model_name_or_path
         self.backend = backend

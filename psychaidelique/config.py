@@ -17,7 +17,8 @@ CONFIG = {
     "repeat_penalty": 1.0,
     "max_tokens": 512,
     "entropy_threshold": 2.5,
-    "device": "mps",
+    # "auto" : mps (Mac Apple), sinon cuda, sinon cpu. On peut forcer "mps", "cuda" ou "cpu".
+    "device": "auto",
     "layers_to_bridge": [4, 8, 12, 16],
     "scaling_factor": 1.2
 }
