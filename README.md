@@ -37,7 +37,7 @@ This repository is an exploratory research prototype. It does not publish any va
 
 - **The table above is a set of working hypotheses**, not validated mappings between brain mechanisms and model behaviour.
 - **Profile values and reward weights are hand-set demonstration values.** They are not calibrated to doses, pharmacokinetics or subjective intensity. The dose slider scales a profile's entropy linearly.
-- **In the current code, the profile mostly sets the sampling temperature** (base temperature × the profile's entropy; the default base temperature is 1.0). `PsychedelicAttention`, `CrossLayerBridge` and `REBUSPriorRelaxer` are prototypes that are not yet wired into text generation.
+- **In the current code, the profile mostly sets the sampling temperature** (base temperature × the profile's entropy; the default base temperature is 1.0). Other sampling settings (`top_p`, `top_k`, repetition penalty) are set in `config.py`: neutral by default and identical for every profile, `sober` included. `PsychedelicAttention`, `CrossLayerBridge` and `REBUSPriorRelaxer` are prototypes that are not yet wired into text generation.
 - **PEV and DTS are semantic proxies** (embedding distances scaled between 0 and 1). They measure a difference or a spread, not quality, and not a psychedelic-like state.
 
 ---

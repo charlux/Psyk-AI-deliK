@@ -111,6 +111,11 @@ class PsychedelicWrapper:
                 options={
                     "temperature": temp,
                     "num_predict": self.config["max_tokens"],
+                    # Explicites : sinon Ollama applique ses propres valeurs par défaut
+                    # (top_p 0.9, top_k 40, repeat_penalty 1.1).
+                    "top_p": self.config["top_p"],
+                    "top_k": self.config["top_k"],
+                    "repeat_penalty": self.config["repeat_penalty"],
                 },
             )
             return response["response"]
@@ -123,7 +128,11 @@ class PsychedelicWrapper:
                     max_new_tokens=self.config["max_tokens"],
                     do_sample=True,
                     temperature=temp,
-                    top_p=0.92,
+                    # Explicites : sinon transformers applique top_k=50 et les valeurs
+                    # éventuelles de la generation_config du modèle.
+                    top_p=self.config["top_p"],
+                    top_k=self.config["top_k"],
+                    repetition_penalty=self.config["repeat_penalty"],
                     output_attentions=True,
                     output_hidden_states=True,
                     return_dict_in_generate=True,

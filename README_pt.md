@@ -38,7 +38,7 @@ Este repositório é um protótipo de pesquisa exploratório. Ele não publica n
 
 - **A tabela acima é um conjunto de hipóteses de trabalho**, não correspondências validadas entre mecanismos cerebrais e comportamento do modelo.
 - **Os valores dos perfis e os pesos da recompensa são valores de demonstração definidos à mão.** Não são calibrados com doses, farmacocinética ou intensidade subjetiva. O controle de dose escala linearmente a entropia de um perfil.
-- **No código atual, o perfil define sobretudo a temperatura de amostragem** (temperatura base × entropia do perfil; a temperatura base padrão é 1.0). `PsychedelicAttention`, `CrossLayerBridge` e `REBUSPriorRelaxer` são protótipos ainda não ligados à geração de texto.
+- **No código atual, o perfil define sobretudo a temperatura de amostragem** (temperatura base × entropia do perfil; a temperatura base padrão é 1.0). As demais configurações de amostragem (`top_p`, `top_k`, penalização de repetição) estão em `config.py`: neutras por padrão e idênticas para todos os perfis, `sober` incluído. `PsychedelicAttention`, `CrossLayerBridge` e `REBUSPriorRelaxer` são protótipos ainda não ligados à geração de texto.
 - **A VEP e a PPD são proxies semânticos** (distâncias entre embeddings, escaladas entre 0 e 1). Medem uma diferença ou uma dispersão, não a qualidade nem um estado do tipo psicodélico.
 
 ---
